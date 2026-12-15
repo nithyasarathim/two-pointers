@@ -1,0 +1,3333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Two Pointers — TowardOffers.in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,500&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: [
+                '"Nunito Sans"',
+                "-apple-system",
+                "BlinkMacSystemFont",
+                '"Segoe UI"',
+                "sans-serif",
+              ],
+              mono: [
+                '"JetBrains Mono"',
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Consolas",
+                "monospace",
+              ],
+            },
+            colors: {
+              ink: {
+                DEFAULT: "var(--ink)",
+                muted: "var(--ink-muted)",
+                faint: "var(--ink-faint)",
+              },
+              line: { DEFAULT: "var(--line)", strong: "var(--line-strong)" },
+              surface: {
+                DEFAULT: "var(--surface)",
+                subtle: "var(--surface-subtle)",
+                inset: "var(--surface-inset)",
+              },
+              accent: {
+                DEFAULT: "var(--accent)",
+                soft: "var(--accent-soft)",
+                border: "var(--accent-border)",
+              },
+              ok: {
+                DEFAULT: "var(--ok)",
+                soft: "var(--ok-soft)",
+                border: "var(--ok-border)",
+              },
+              warn: {
+                DEFAULT: "var(--warn)",
+                soft: "var(--warn-soft)",
+                border: "var(--warn-border)",
+              },
+              err: {
+                DEFAULT: "var(--err)",
+                soft: "var(--err-soft)",
+                border: "var(--err-border)",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --ink: #1c1d1f;
+        --ink-muted: #63676d;
+        --ink-faint: #93979d;
+        --line: #e6e6e9;
+        --line-strong: #d7d8db;
+        --surface: #ffffff;
+        --surface-subtle: #fafafa;
+        --surface-inset: #f6f7f8;
+        --accent: #2454e0;
+        --accent-soft: #eef2fd;
+        --accent-border: #d6e0fa;
+        --ok: #16814f;
+        --ok-soft: #eaf7f1;
+        --ok-border: #c9ead9;
+        --warn: #9a5b00;
+        --warn-soft: #fdf3e2;
+        --warn-border: #f2ddad;
+        --err: #b3261e;
+        --err-soft: #fdefee;
+        --err-border: #f4c9c6;
+      }
+      html.dark {
+        --ink: #e7e8ec;
+        --ink-muted: #a7abb4;
+        --ink-faint: #787d87;
+        --line: #2a2c33;
+        --line-strong: #383b44;
+        --surface: #0f1013;
+        --surface-subtle: #16171b;
+        --surface-inset: #1b1d22;
+        --accent: #7c9bff;
+        --accent-soft: #1b2340;
+        --accent-border: #2c3a63;
+        --ok: #4fd39a;
+        --ok-soft: #12271f;
+        --ok-border: #1f4432;
+        --warn: #f0b429;
+        --warn-soft: #332508;
+        --warn-border: #4d3a11;
+        --err: #f2827b;
+        --err-soft: #341715;
+        --err-border: #4d211e;
+      }
+      html {
+        color-scheme: light;
+      }
+      html.dark {
+        color-scheme: dark;
+      }
+      .panel-fade {
+        transition: opacity 220ms ease;
+      }
+      a {
+        color: var(--accent);
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .code-hl {
+        background: rgba(36, 84, 224, 0.12);
+        box-shadow: inset 2px 0 0 0 var(--accent);
+      }
+      html.dark .code-hl {
+        background: rgba(124, 155, 255, 0.16);
+      }
+      .code-line {
+        padding-top: 1px;
+        padding-bottom: 1px;
+      }
+      .mode-btn,
+      .approach-tab,
+      .filter-chip,
+      .lang-btn {
+        transition:
+          background-color 120ms ease,
+          color 120ms ease,
+          border-color 120ms ease;
+      }
+      .arrowline {
+        font-family: "JetBrains Mono", monospace;
+        letter-spacing: 0.5px;
+      }
+    </style>
+  </head>
+  <body
+    class="m-0 font-sans text-ink bg-surface text-base leading-relaxed antialiased"
+  >
+    <button
+      id="themeToggle"
+      type="button"
+      aria-label="Toggle dark mode"
+      class="fixed top-3 right-3 z-50 w-9 h-9 rounded-full border border-line-strong bg-surface text-ink flex items-center justify-center text-sm cursor-pointer shadow-sm hover:border-accent hover:text-accent"
+    >
+      <span id="themeIcon">🌙</span>
+    </button>
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+      <!-- SIDEBAR -->
+      <aside
+        class="w-full md:w-[236px] shrink-0 border-b md:border-b-0 md:border-r border-line px-3 py-3 md:px-4 md:py-6 sticky top-0 md:h-screen h-auto overflow-y-auto z-40 bg-surface"
+      >
+        <div class="hidden md:block px-2 pb-5 mb-2 border-b border-line pr-9">
+          <span class="block font-extrabold text-[15px] tracking-tight text-ink"
+            >TowardOffers.in</span
+          >
+          <span
+            class="block text-[11.5px] text-ink-faint font-bold uppercase tracking-wider mt-0.5"
+            >Two Pointers · Algorithm Pattern</span
+          >
+        </div>
+
+        <ul
+          class="list-none m-0 p-0 flex md:block gap-1 overflow-x-auto md:overflow-visible pb-0.5"
+          id="checkpoints"
+        >
+          <li
+            class="hidden md:block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-faint px-2 pt-1 pb-1.5"
+          >
+            Learn
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="overview"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >01</span
+              >Overview
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="concepts"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >02</span
+              >Core Idea
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="brute-force"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >03</span
+              >Brute Force → Optimized
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="approaches"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >04</span
+              >Approaches (Visual)
+            </button>
+          </li>
+          <li
+            class="hidden md:block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-faint px-2 pt-3 pb-1.5"
+          >
+            Apply
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="recognition"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >05</span
+              >Recognition
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="problems"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >06</span
+              >Problem Library
+            </button>
+          </li>
+          <li
+            class="hidden md:block text-[10.5px] font-extrabold uppercase tracking-wider text-ink-faint px-2 pt-3 pb-1.5"
+          >
+            Review
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="mistakes"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >07</span
+              >Common Mistakes
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="interview"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >08</span
+              >Interview Framework
+            </button>
+          </li>
+          <li>
+            <button
+              class="checkpoint flex items-center gap-2.5 w-full shrink-0 whitespace-nowrap text-left bg-transparent border-none rounded font-sans text-[13.6px] font-semibold text-ink-muted px-2 py-2 cursor-pointer hover:bg-surface-subtle hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+              data-target="cheat-sheet"
+            >
+              <span
+                class="cp-index font-mono text-[11px] font-semibold text-ink-faint w-4 shrink-0"
+                >09</span
+              >Cheat Sheet
+            </button>
+          </li>
+        </ul>
+
+        <div class="hidden md:block mt-4 pt-2.5 border-t border-line">
+          <div
+            class="text-[10.5px] font-bold uppercase tracking-wide text-ink-faint mb-2"
+          >
+            Progress
+          </div>
+          <div class="w-full h-1 bg-surface-inset rounded-full overflow-hidden">
+            <div
+              class="h-full bg-accent rounded-full transition-all duration-200"
+              id="progressFill"
+              style="width: 11%"
+            ></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- VIEWPORT -->
+      <div
+        class="flex-1 min-w-0 md:h-screen h-auto overflow-y-auto px-5 pt-0 pb-20 md:px-10 md:pt-0"
+        id="viewport"
+      >
+        <div class="max-w-[760px] mx-auto pt-8 md:pt-12">
+          <!-- OVERVIEW -->
+          <section class="panel hidden opacity-0 panel-fade" id="overview">
+            <h1
+              class="text-[26px] md:text-[32px] font-extrabold mb-2 tracking-tight"
+            >
+              Two Pointers
+            </h1>
+            <p class="text-ink-muted text-[16.5px] mb-3.5">
+              A systematic way to reduce unnecessary comparisons by controlling
+              two positions in a data structure.
+            </p>
+
+            <div
+              class="flex flex-col md:flex-row border border-line rounded-md overflow-hidden my-5"
+            >
+              <div
+                class="flex-1 p-3 px-4 border-b md:border-b-0 md:border-r border-line last:border-0"
+              >
+                <div
+                  class="text-[11px] font-bold uppercase tracking-wide text-ink-faint mb-1"
+                >
+                  Typical Time
+                </div>
+                <div class="text-sm font-bold font-mono">O(n)</div>
+              </div>
+              <div
+                class="flex-1 p-3 px-4 border-b md:border-b-0 md:border-r border-line last:border-0"
+              >
+                <div
+                  class="text-[11px] font-bold uppercase tracking-wide text-ink-faint mb-1"
+                >
+                  Common Space
+                </div>
+                <div class="text-sm font-bold font-mono">O(1)</div>
+              </div>
+              <div class="flex-1 p-3 px-4">
+                <div
+                  class="text-[11px] font-bold uppercase tracking-wide text-ink-faint mb-1"
+                >
+                  Used With
+                </div>
+                <div class="text-sm font-bold font-mono">
+                  Arrays · Strings · Linked Lists
+                </div>
+              </div>
+            </div>
+
+            <p class="mb-3.5">
+              Most brute-force solutions compare every element to every other
+              element, which costs O(n²). Two Pointers replaces that with two
+              positions that move through the structure according to a rule, so
+              that each step rules out an entire group of comparisons instead of
+              checking them one by one.
+            </p>
+            <p class="mb-3.5">
+              The technique shows up constantly in interviews because it applies
+              to a wide range of problems — pair sums, palindromes, in-place
+              array edits, merging, cycle detection — while the underlying logic
+              stays the same: maintain two positions, evaluate their
+              relationship, and move one of them in a way you can justify.
+            </p>
+            <p class="mb-0">
+              This page covers 20 problems (merged with real company framing so
+              you can practice thinking analytically, not just
+              pattern-matching), four visual approach families with live
+              line-by-line code execution, and a cheat sheet you can run through
+              before any interview.
+            </p>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed"
+                id="prevBtn"
+                disabled
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer flex items-center gap-1.5 hover:border-accent hover:text-accent"
+                id="nextBtn"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- CORE IDEA -->
+          <section class="panel hidden opacity-0 panel-fade" id="concepts">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Concepts
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              What Is the Two-Pointer Technique?
+            </h2>
+            <p class="mb-3.5">
+              A <strong>pointer</strong> here is just an index or a reference
+              into a data structure — a position you're tracking, not
+              necessarily the memory-address kind of pointer. Two Pointers means
+              keeping two such positions active at once, usually named
+              <code
+                class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                >left</code
+              >
+              and
+              <code
+                class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                >right</code
+              >, or
+              <code
+                class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                >slow</code
+              >
+              and
+              <code
+                class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                >fast</code
+              >.
+            </p>
+            <p class="mb-3.5">
+              Two pointers are useful because each comparison between them can
+              eliminate more than one candidate. When data is
+              <strong>sorted</strong>, moving a pointer past a value tells you
+              something about every value on that side of it — you don't need to
+              check them individually. That ordering is what makes O(n²) → O(n)
+              possible.
+            </p>
+
+            <div
+              class="bg-surface-inset border border-line rounded-md p-4 px-5 my-4 overflow-x-auto"
+            >
+              <div
+                class="arrowline font-mono text-sm whitespace-pre leading-[1.75]"
+              >
+                [1] [2] [3] [4] [6] [8] [10] ↑ ↑ L R
+              </div>
+              <div class="text-xs text-ink-faint mt-2.5 font-sans">
+                L starts at the smallest value, R at the largest. Their
+                relationship tells you which side to move.
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 my-4">
+              <div
+                class="border border-line rounded-md p-3 px-3.5 text-[13.5px]"
+              >
+                <div class="font-mono font-semibold text-[13px] mb-1">
+                  L + R &lt; target
+                </div>
+                <div class="text-ink-muted">→ move L</div>
+              </div>
+              <div
+                class="border border-line rounded-md p-3 px-3.5 text-[13.5px]"
+              >
+                <div class="font-mono font-semibold text-[13px] mb-1">
+                  L + R &gt; target
+                </div>
+                <div class="text-ink-muted">→ move R</div>
+              </div>
+              <div
+                class="border border-line rounded-md p-3 px-3.5 text-[13.5px]"
+              >
+                <div class="font-mono font-semibold text-[13px] mb-1">
+                  L + R = target
+                </div>
+                <div class="text-ink-muted">→ found</div>
+              </div>
+            </div>
+
+            <p class="mb-3.5">
+              Not every Two-Pointer problem needs sorted input — fast/slow
+              patterns on linked lists don't rely on ordering at all. But
+              whenever the data <em>is</em> sorted or sortable and the goal
+              involves a relationship between two elements, sorted order is
+              usually the reason the pattern works.
+            </p>
+
+            <h3 class="text-base font-bold mt-6 mb-2.5">The Mental Model</h3>
+            <p class="mb-3.5">
+              <strong
+                >Two Pointers works when moving one pointer lets you safely
+                eliminate a group of possibilities.</strong
+              >
+              This is the single idea underlying every variation on this page.
+            </p>
+
+            <div
+              class="font-mono text-[13.5px] leading-[2.1] bg-surface-inset border border-line rounded-md p-4 px-5 my-4 text-center"
+            >
+              Current state ↓ Evaluate relationship ↓ Can an entire region be
+              eliminated? ↓ Move one pointer ↓ Repeat
+            </div>
+
+            <div
+              class="border-l-[3px] border-accent bg-accent-soft rounded-r-md p-3 px-4 my-4 text-[14.5px]"
+            >
+              Don't memorize which pointer to move. Understand
+              <strong>why moving it is safe</strong>. If you can't explain what
+              group of candidates you just ruled out, you don't yet understand
+              the problem well enough to code it.
+            </div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- BRUTE FORCE -> OPTIMIZED -->
+          <section class="panel hidden opacity-0 panel-fade" id="brute-force">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              From First Principles
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              Brute Force → Two Pointers
+            </h2>
+
+            <h3 class="text-base font-bold mt-0 mb-2.5">Problem</h3>
+            <p class="mb-3.5">
+              Given a sorted array and a target, find two numbers whose sum
+              equals the target.
+            </p>
+
+            <div class="my-4">
+              <div
+                class="flex items-center justify-between bg-[#1c1e26] border border-[#1c1e26] border-b-0 rounded-t-md px-3 py-1.5"
+              >
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wide text-[#9aa0ac]"
+                  >JavaScript · Brute Force</span
+                >
+                <button
+                  class="copy-btn font-sans text-[11.5px] font-bold text-[#c7cbd3] bg-transparent border border-[#3a3d47] rounded-sm px-2.5 py-0.5 cursor-pointer hover:bg-[#2a2d38] hover:text-white"
+                  type="button"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre
+                class="code m-0 bg-[#1c1e26] text-[#e3e5ea] p-4 rounded-b-md overflow-x-auto text-[13.3px] leading-[1.65]"
+              >
+for (let i = 0; i &lt; nums.length; i++) {
+    for (let j = i + 1; j &lt; nums.length; j++) {
+        if (nums[i] + nums[j] === target) {
+            return [i, j];
+        }
+    }
+}</pre
+              >
+            </div>
+
+            <div class="flex gap-2.5">
+              <div
+                class="border border-line rounded-sm p-2 px-3 text-[13px] flex-1"
+              >
+                <span
+                  class="text-ink-faint font-bold uppercase text-[10.5px] tracking-wide block mb-0.5"
+                  >Time</span
+                ><span class="font-mono font-bold">O(n²)</span>
+              </div>
+              <div
+                class="border border-line rounded-sm p-2 px-3 text-[13px] flex-1"
+              >
+                <span
+                  class="text-ink-faint font-bold uppercase text-[10.5px] tracking-wide block mb-0.5"
+                  >Space</span
+                ><span class="font-mono font-bold">O(1)</span>
+              </div>
+            </div>
+
+            <p class="mt-4 mb-3.5">
+              Every value of
+              <code
+                class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                >i</code
+              >
+              re-scans the rest of the array from scratch. The algorithm never
+              uses the fact that the array is sorted — it treats every pair as
+              equally worth checking, even though sorted order already tells you
+              a lot about which pairs could possibly work.
+            </p>
+
+            <div
+              class="border-l-[3px] border-accent bg-accent-soft rounded-r-md p-3 px-4 my-4 text-[14.5px]"
+            >
+              Because the array is sorted, we can determine which entire group
+              of pairs is impossible — and skip checking them individually.
+            </div>
+
+            <h3 class="text-base font-bold mt-6 mb-2.5">
+              Two-Pointer Implementation
+            </h3>
+            <div class="my-4">
+              <div
+                class="flex items-center justify-between bg-[#1c1e26] border border-[#1c1e26] border-b-0 rounded-t-md px-3 py-1.5"
+              >
+                <span
+                  class="text-[11px] font-bold uppercase tracking-wide text-[#9aa0ac]"
+                  >JavaScript · Two Pointers</span
+                >
+                <button
+                  class="copy-btn font-sans text-[11.5px] font-bold text-[#c7cbd3] bg-transparent border border-[#3a3d47] rounded-sm px-2.5 py-0.5 cursor-pointer hover:bg-[#2a2d38] hover:text-white"
+                  type="button"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre
+                class="code m-0 bg-[#1c1e26] text-[#e3e5ea] p-4 rounded-b-md overflow-x-auto text-[13.3px] leading-[1.65]"
+              >
+let left = 0;
+let right = nums.length - 1;
+
+while (left &lt; right) {
+    const sum = nums[left] + nums[right];
+
+    if (sum === target) {
+        return [left, right];
+    }
+
+    if (sum &lt; target) {
+        left++;
+    } else {
+        right--;
+    }
+}</pre
+              >
+            </div>
+
+            <table class="w-full border-collapse my-4 text-[13.8px]">
+              <thead>
+                <tr>
+                  <th
+                    class="text-left p-2.5 px-3 border border-line align-top bg-surface-subtle font-bold text-xs uppercase tracking-wide text-ink-muted"
+                  >
+                    Condition
+                  </th>
+                  <th
+                    class="text-left p-2.5 px-3 border border-line align-top bg-surface-subtle font-bold text-xs uppercase tracking-wide text-ink-muted"
+                  >
+                    Action
+                  </th>
+                  <th
+                    class="text-left p-2.5 px-3 border border-line align-top bg-surface-subtle font-bold text-xs uppercase tracking-wide text-ink-muted"
+                  >
+                    Why
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    <code>sum === target</code>
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    return
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Found pair
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    <code>sum &lt; target</code>
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    <code>left++</code>
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Need a larger value
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    <code>sum &gt; target</code>
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    <code>right--</code>
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Need a smaller value
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- APPROACHES (VISUAL) -->
+          <section class="panel hidden opacity-0 panel-fade" id="approaches">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Patterns in Motion
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              The Four Two-Pointer Approaches
+            </h2>
+            <p class="mb-3.5">
+              Every Two-Pointer problem is one of these four movement rules
+              underneath. Every problem card in the library links back to
+              exactly one of these tabs — pick an approach, then step through
+              its code. The highlighted line is exactly what's executing, synced
+              with the array state below it.
+            </p>
+
+            <div class="flex gap-2 mb-5 flex-wrap" id="approachTabs">
+              <button
+                class="approach-tab active font-sans text-[13px] font-bold px-3.5 py-1.5 border border-ink bg-ink text-white rounded-full cursor-pointer"
+                data-approach="opposite"
+                type="button"
+              >
+                ① Opposite Ends
+              </button>
+              <button
+                class="approach-tab font-sans text-[13px] font-bold px-3.5 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-approach="samedir"
+                type="button"
+              >
+                ② Same Direction
+              </button>
+              <button
+                class="approach-tab font-sans text-[13px] font-bold px-3.5 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-approach="fastslow"
+                type="button"
+              >
+                ③ Fast &amp; Slow
+              </button>
+              <button
+                class="approach-tab font-sans text-[13px] font-bold px-3.5 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-approach="partition"
+                type="button"
+              >
+                ④ Partitioning
+              </button>
+            </div>
+
+            <div id="approachPanels"></div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- RECOGNITION -->
+          <section class="panel hidden opacity-0 panel-fade" id="recognition">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Pattern Recognition
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              Is This a Two-Pointer Problem?
+            </h2>
+            <p class="mb-3.5">
+              Run any candidate problem through these five signals before
+              committing to the pattern.
+            </p>
+
+            <div class="border border-line rounded-md p-3.5 px-4 my-3.5">
+              <div>
+                <span
+                  class="inline-flex items-center justify-center w-[22px] h-[22px] bg-accent text-white text-xs font-extrabold rounded-full mr-2.5"
+                  >1</span
+                ><span class="font-bold text-[14.5px]"
+                  >Two elements / positions</span
+                >
+              </div>
+              <p class="mt-2 mb-0 text-[13.8px] text-ink-muted">
+                The problem involves pairs, two values, two indices, or a
+                relationship between elements.
+              </p>
+            </div>
+            <div class="border border-line rounded-md p-3.5 px-4 my-3.5">
+              <div>
+                <span
+                  class="inline-flex items-center justify-center w-[22px] h-[22px] bg-accent text-white text-xs font-extrabold rounded-full mr-2.5"
+                  >2</span
+                ><span class="font-bold text-[14.5px]">Sorted data</span>
+              </div>
+              <p class="mt-2 mb-0 text-[13.8px] text-ink-muted">
+                The array is sorted, or can reasonably be sorted without losing
+                information the problem needs.
+              </p>
+            </div>
+            <div class="border border-line rounded-md p-3.5 px-4 my-3.5">
+              <div>
+                <span
+                  class="inline-flex items-center justify-center w-[22px] h-[22px] bg-accent text-white text-xs font-extrabold rounded-full mr-2.5"
+                  >3</span
+                ><span class="font-bold text-[14.5px]">Pair relationship</span>
+              </div>
+              <ul class="mt-2 mb-0 text-[13.8px] text-ink-muted pl-4.5">
+                <li>Sum</li>
+                <li>Difference</li>
+                <li>Closest value</li>
+                <li>Maximum / minimum pair</li>
+                <li>Target match</li>
+              </ul>
+            </div>
+            <div class="border border-line rounded-md p-3.5 px-4 my-3.5">
+              <div>
+                <span
+                  class="inline-flex items-center justify-center w-[22px] h-[22px] bg-accent text-white text-xs font-extrabold rounded-full mr-2.5"
+                  >4</span
+                ><span class="font-bold text-[14.5px]">Opposite ends</span>
+              </div>
+              <div
+                class="arrowline font-mono text-[13px] bg-surface-inset rounded-sm p-2 px-2.5 mt-2 mb-0 text-center"
+              >
+                L → ⋯ ← R
+              </div>
+            </div>
+            <div class="border border-line rounded-md p-3.5 px-4 my-3.5">
+              <div>
+                <span
+                  class="inline-flex items-center justify-center w-[22px] h-[22px] bg-accent text-white text-xs font-extrabold rounded-full mr-2.5"
+                  >5</span
+                ><span class="font-bold text-[14.5px]">O(n²) brute force</span>
+              </div>
+              <p class="mt-2 mb-0 text-[13.8px] text-ink-muted">
+                Ask: can I eliminate multiple candidates at once instead of
+                checking every pair individually?
+              </p>
+            </div>
+
+            <h3 class="text-base font-bold mt-6 mb-2.5">
+              When Two Pointers Is Not the Answer
+            </h3>
+            <p class="mb-3.5">
+              "Two numbers" does not automatically mean Two Pointers. Match the
+              actual constraint to the right pattern.
+            </p>
+
+            <table class="w-full border-collapse my-4 text-[13.8px]">
+              <thead>
+                <tr>
+                  <th
+                    class="text-left p-2.5 px-3 border border-line align-top bg-surface-subtle font-bold text-xs uppercase tracking-wide text-ink-muted"
+                  >
+                    Problem characteristic
+                  </th>
+                  <th
+                    class="text-left p-2.5 px-3 border border-line align-top bg-surface-subtle font-bold text-xs uppercase tracking-wide text-ink-muted"
+                  >
+                    Consider
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Pair + sorted array
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Two Pointers
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Pair + unsorted + lookup
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Hash Map
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Contiguous subarray / window
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Sliding Window
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Sorted + search for one value
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Binary Search
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Fast / slow linked-list movement
+                  </td>
+                  <td class="p-2.5 px-3 border border-line align-top">
+                    Fast &amp; Slow Pointers
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3 class="text-base font-bold mt-6 mb-2.5">Pointer Variations</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 my-4">
+              <div class="border border-line rounded-md p-3.5 px-4">
+                <h4 class="mb-2 text-[14.5px] font-bold">Opposite Ends</h4>
+                <div
+                  class="arrowline font-mono text-[13px] bg-surface-inset rounded-sm p-2 px-2.5 mb-2.5 whitespace-pre text-center"
+                >
+                  L → ⋯ ← R
+                </div>
+                <ul class="text-[13.5px] text-ink-muted pl-4.5 m-0">
+                  <li>Two Sum II</li>
+                  <li>Valid Palindrome</li>
+                  <li>Container With Most Water</li>
+                </ul>
+              </div>
+              <div class="border border-line rounded-md p-3.5 px-4">
+                <h4 class="mb-2 text-[14.5px] font-bold">Same Direction</h4>
+                <div
+                  class="arrowline font-mono text-[13px] bg-surface-inset rounded-sm p-2 px-2.5 mb-2.5 whitespace-pre text-center"
+                >
+                  slow → ⋯ → fast
+                </div>
+                <ul class="text-[13.5px] text-ink-muted pl-4.5 m-0">
+                  <li>Remove Duplicates</li>
+                  <li>Move Zeroes</li>
+                </ul>
+              </div>
+              <div class="border border-line rounded-md p-3.5 px-4">
+                <h4 class="mb-2 text-[14.5px] font-bold">Fast / Slow</h4>
+                <div
+                  class="arrowline font-mono text-[13px] bg-surface-inset rounded-sm p-2 px-2.5 mb-2.5 whitespace-pre text-center"
+                >
+                  slow → ⋯ fast → →
+                </div>
+                <ul class="text-[13.5px] text-ink-muted pl-4.5 m-0">
+                  <li>Linked List Cycle</li>
+                  <li>Middle of Linked List</li>
+                </ul>
+              </div>
+              <div class="border border-line rounded-md p-3.5 px-4">
+                <h4 class="mb-2 text-[14.5px] font-bold">Partitioning</h4>
+                <div
+                  class="arrowline font-mono text-[13px] bg-surface-inset rounded-sm p-2 px-2.5 mb-2.5 whitespace-pre text-center"
+                >
+                  low → | mid → | ← high
+                </div>
+                <ul class="text-[13.5px] text-ink-muted pl-4.5 m-0">
+                  <li>Sort Colors</li>
+                  <li>Partition-based problems</li>
+                </ul>
+              </div>
+            </div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- PROBLEM LIBRARY (merged with real-world / company framing) -->
+          <section class="panel hidden opacity-0 panel-fade" id="problems">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Practice
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              Two-Pointer Problem Library
+            </h2>
+            <p class="mb-2.5">
+              20 problems. Each card links to the exact Visual Approach it
+              follows, gives three progressive hints, the mistakes people
+              repeat, and — since pattern-matching alone doesn't build real
+              interview instinct — a short scenario showing
+              <strong>how the question is actually asked</strong> at real
+              companies, so you practice recognizing the pattern underneath
+              unfamiliar wording, not just memorizing the title.
+            </p>
+            <div
+              class="flex gap-3.5 flex-wrap mb-4 text-[12.5px] text-ink-muted"
+            >
+              <span>🔴 Must-know, asked constantly</span>
+              <span>🟠 High-frequency</span>
+              <span>🟡 Good to have, occasionally asked</span>
+            </div>
+
+            <div class="flex gap-2 mb-4 flex-wrap" id="filterBar">
+              <button
+                class="filter-chip active font-sans text-xs font-bold px-3 py-1.5 border border-ink bg-ink text-white rounded-full cursor-pointer"
+                data-filter="all"
+                type="button"
+              >
+                All
+              </button>
+              <button
+                class="filter-chip font-sans text-xs font-bold px-3 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-filter="Easy"
+                type="button"
+              >
+                Easy
+              </button>
+              <button
+                class="filter-chip font-sans text-xs font-bold px-3 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-filter="Medium"
+                type="button"
+              >
+                Medium
+              </button>
+              <button
+                class="filter-chip font-sans text-xs font-bold px-3 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-filter="Hard"
+                type="button"
+              >
+                Hard
+              </button>
+              <button
+                class="filter-chip font-sans text-xs font-bold px-3 py-1.5 border border-line-strong bg-surface text-ink-muted rounded-full cursor-pointer hover:border-accent hover:text-accent"
+                data-filter="Linked List"
+                type="button"
+              >
+                Linked List
+              </button>
+            </div>
+
+            <div
+              class="border border-line rounded-md overflow-hidden"
+              id="problemList"
+            ></div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- COMMON MISTAKES (GENERAL) -->
+          <section class="panel hidden opacity-0 panel-fade" id="mistakes">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Pitfalls
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              Common Mistakes
+            </h2>
+            <p class="mb-3.5">
+              Beyond the problem-specific mistakes in the library, these general
+              errors show up across nearly every Two-Pointer problem.
+            </p>
+            <ul class="mb-0 pl-5 space-y-1.5">
+              <li>
+                <strong>Moving a pointer without a reason.</strong> If you can't
+                say what group of candidates the move eliminates, you're
+                guessing, not solving.
+              </li>
+              <li>
+                <strong>Skipping the sort.</strong> Many Two-Pointer arguments
+                only hold because the data is ordered — sorting first is often
+                the entire unlock.
+              </li>
+              <li>
+                <strong>Wrong loop boundary.</strong> Using
+                <code
+                  class="font-mono bg-surface-inset border border-line rounded-sm px-1.5 text-[0.88em]"
+                  >left &lt;= right</code
+                >
+                when the logic assumes distinct elements causes double-counting
+                or self-pairing.
+              </li>
+              <li>
+                <strong>Moving both pointers on every step.</strong> Some
+                problems require moving exactly one pointer per iteration;
+                moving both can skip valid answers.
+              </li>
+              <li>
+                <strong>Ignoring duplicates.</strong> Problems like 3Sum and
+                4Sum need explicit duplicate-skipping logic, not just a correct
+                core loop.
+              </li>
+              <li>
+                <strong>Forcing the pattern.</strong> Not every "find two
+                things" problem is Two Pointers — check the recognition table
+                before committing.
+              </li>
+            </ul>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- INTERVIEW FRAMEWORK -->
+          <section class="panel hidden opacity-0 panel-fade" id="interview">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Communication
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              How to Explain Two Pointers in an Interview
+            </h2>
+            <p class="mb-3.5">
+              Interviewers are grading your reasoning as much as your code.
+              Narrate the elimination argument, not just the final loop.
+            </p>
+
+            <ol class="list-none m-0 p-0 my-4">
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >1</span
+                >Clarify constraints, input shape, and whether the data is
+                sorted
+              </li>
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >2</span
+                >State the brute-force approach and its complexity
+              </li>
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >3</span
+                >Identify the pattern — name the signal that points to Two
+                Pointers
+              </li>
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >4</span
+                >Explain the pointer movement rule and why it's safe
+              </li>
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >5</span
+                >Code the solution
+              </li>
+              <li
+                class="flex gap-3 py-2.5 border-b border-line text-[14.5px] items-baseline"
+              >
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >6</span
+                >Test against a normal case, an edge case, and a duplicate-heavy
+                case
+              </li>
+              <li class="flex gap-3 py-2.5 text-[14.5px] items-baseline">
+                <span
+                  class="font-mono font-bold text-xs text-accent bg-accent-soft rounded-full w-5 h-5 inline-flex items-center justify-center shrink-0"
+                  >7</span
+                >State final time and space complexity
+              </li>
+            </ol>
+
+            <div
+              class="border-l-[3px] border-line-strong pl-4 py-1 my-4 text-[13.8px] text-ink-muted italic"
+            >
+              "The array's sorted, so a brute-force pair check is O(n²) but
+              wasteful — if the current sum's too small, every pair using a
+              smaller right index is also too small, so I can rule out the whole
+              group by moving left up instead of checking each one. That's what
+              gets this down to O(n)."
+            </div>
+
+            <h3 class="text-base font-bold mt-6 mb-2.5">
+              Edge Cases to Consider
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 gap-x-5 my-4">
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Empty input
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >One element
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Two elements
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >No solution
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Duplicate values
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Negative values
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Zero
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Already sorted
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Reverse sorted
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Multiple valid answers
+              </div>
+              <div class="flex items-center gap-2 text-[13.8px] py-1">
+                <span
+                  class="w-[13px] h-[13px] border-[1.5px] border-line-strong rounded-sm shrink-0"
+                ></span
+                >Boundary conditions
+              </div>
+            </div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="next"
+              >
+                Next →
+              </button>
+            </div>
+          </section>
+
+          <!-- CHEAT SHEET -->
+          <section class="panel hidden opacity-0 panel-fade" id="cheat-sheet">
+            <p
+              class="text-xs font-extrabold uppercase tracking-widest text-accent mb-2"
+            >
+              Reference
+            </p>
+            <h2 class="text-[22px] font-extrabold mb-4 tracking-tight">
+              Cheat Sheet
+            </h2>
+
+            <div class="border-[1.5px] border-ink rounded-md p-5 px-6 my-4">
+              <div
+                class="font-extrabold text-[13px] tracking-widest uppercase mb-3.5"
+              >
+                Two Pointers — Ask
+              </div>
+              <ul class="list-none m-0 p-0">
+                <li
+                  class="flex gap-2.5 items-start py-2 border-b border-line text-[14.5px]"
+                >
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Is there a relationship between two positions?
+                </li>
+                <li
+                  class="flex gap-2.5 items-start py-2 border-b border-line text-[14.5px]"
+                >
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Is the data sorted or sortable?
+                </li>
+                <li
+                  class="flex gap-2.5 items-start py-2 border-b border-line text-[14.5px]"
+                >
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Can ordering eliminate possibilities?
+                </li>
+                <li
+                  class="flex gap-2.5 items-start py-2 border-b border-line text-[14.5px]"
+                >
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Can I avoid checking every pair?
+                </li>
+                <li
+                  class="flex gap-2.5 items-start py-2 border-b border-line text-[14.5px]"
+                >
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Can I justify moving one pointer?
+                </li>
+                <li class="flex gap-2.5 items-start py-2 text-[14.5px]">
+                  <span
+                    class="shrink-0 w-[15px] h-[15px] border-[1.5px] border-line-strong rounded-sm mt-0.5"
+                  ></span
+                  >Can I reduce O(n²) to O(n)?
+                </li>
+              </ul>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 my-4">
+              <div class="border border-line rounded-md p-3 px-3.5 text-[13px]">
+                <div class="font-bold mb-1">Opposite Ends</div>
+                <div class="arrowline text-ink-muted">L → ⋯ ← R</div>
+              </div>
+              <div class="border border-line rounded-md p-3 px-3.5 text-[13px]">
+                <div class="font-bold mb-1">Same Direction</div>
+                <div class="arrowline text-ink-muted">slow → ⋯ → fast</div>
+              </div>
+              <div class="border border-line rounded-md p-3 px-3.5 text-[13px]">
+                <div class="font-bold mb-1">Fast / Slow</div>
+                <div class="arrowline text-ink-muted">slow → ⋯ fast → →</div>
+              </div>
+              <div class="border border-line rounded-md p-3 px-3.5 text-[13px]">
+                <div class="font-bold mb-1">Partitioning</div>
+                <div class="arrowline text-ink-muted">
+                  low → | mid → | ← high
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="border-l-[3px] border-ok bg-ok-soft rounded-r-md p-3 px-4 my-4 text-[14.5px]"
+            >
+              <strong>Core principle:</strong> Move a pointer only when you can
+              explain why doing so safely eliminates possibilities.
+            </div>
+
+            <div
+              class="flex justify-between items-center mt-10 pt-5 border-t border-line"
+            >
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:border-accent hover:text-accent"
+                data-nav="prev"
+              >
+                ← Previous
+              </button>
+              <button
+                class="font-sans text-[13.5px] font-bold px-4 py-2 border border-line-strong bg-surface text-ink rounded-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                id="lastNextBtn"
+                disabled
+              >
+                Done ✓
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        /* ================= Dark mode ================= */
+        const root = document.documentElement;
+        const themeToggle = document.getElementById("themeToggle");
+        const themeIcon = document.getElementById("themeIcon");
+        function applyTheme(isDark) {
+          root.classList.toggle("dark", isDark);
+          themeIcon.textContent = isDark ? "☀️" : "🌙";
+        }
+        const prefersDark =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark);
+        themeToggle.addEventListener("click", function () {
+          applyTheme(!root.classList.contains("dark"));
+        });
+
+        /* ================= Panel navigation with fade transitions ================= */
+        const order = [
+          "overview",
+          "concepts",
+          "brute-force",
+          "approaches",
+          "recognition",
+          "problems",
+          "mistakes",
+          "interview",
+          "cheat-sheet",
+        ];
+        const viewport = document.getElementById("viewport");
+        const checkpointButtons = Array.from(
+          document.querySelectorAll(".checkpoint"),
+        );
+        const panels = {};
+        order.forEach(function (id) {
+          panels[id] = document.getElementById(id);
+        });
+
+        let current = order[0];
+        const FADE_MS = 220;
+        let transitioning = false;
+
+        function updateCheckpoints(id) {
+          checkpointButtons.forEach(function (btn) {
+            const isActive = btn.dataset.target === id;
+            btn.classList.toggle("bg-accent-soft", isActive);
+            btn.classList.toggle("text-accent", isActive);
+            btn.classList.toggle("text-ink-muted", !isActive);
+            const idx = btn.querySelector(".cp-index");
+            if (idx) {
+              idx.classList.toggle("text-accent", isActive);
+              idx.classList.toggle("text-ink-faint", !isActive);
+            }
+          });
+          const idx = order.indexOf(id);
+          const pct = Math.round(((idx + 1) / order.length) * 100);
+          const fill = document.getElementById("progressFill");
+          if (fill) fill.style.width = pct + "%";
+        }
+
+        function goTo(id, opts) {
+          if (!panels[id] || transitioning) return;
+          if (id === current) return;
+          transitioning = true;
+          const from = panels[current];
+          const to = panels[id];
+          from.classList.remove("opacity-100");
+          from.classList.add("opacity-0");
+          setTimeout(function () {
+            from.classList.add("hidden");
+            to.classList.remove("hidden");
+            void to.offsetWidth;
+            to.classList.remove("opacity-0");
+            to.classList.add("opacity-100");
+            current = id;
+            updateCheckpoints(id);
+            if (!(opts && opts.preserveScroll))
+              viewport.scrollTo({ top: 0, behavior: "auto" });
+            transitioning = false;
+          }, FADE_MS);
+        }
+
+        panels[current].classList.remove("hidden");
+        requestAnimationFrame(function () {
+          panels[current].classList.remove("opacity-0");
+          panels[current].classList.add("opacity-100");
+        });
+        updateCheckpoints(current);
+
+        checkpointButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            goTo(btn.dataset.target);
+          });
+        });
+
+        document.addEventListener("click", function (e) {
+          const navBtn = e.target.closest("[data-nav]");
+          if (!navBtn) return;
+          const idx = order.indexOf(current);
+          if (navBtn.dataset.nav === "next" && idx < order.length - 1)
+            goTo(order[idx + 1]);
+          if (navBtn.dataset.nav === "prev" && idx > 0) goTo(order[idx - 1]);
+        });
+
+        const nextBtn = document.getElementById("nextBtn");
+        if (nextBtn)
+          nextBtn.addEventListener("click", function () {
+            goTo(order[1]);
+          });
+
+        /* ================= Jump from a problem card straight to its Visual Approach tab ================= */
+        document.addEventListener("click", function (e) {
+          const jb = e.target.closest(".approach-jump");
+          if (!jb) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const targetApproach = jb.dataset.approach;
+          goTo("approaches");
+          setTimeout(
+            function () {
+              const tabBtn = document.querySelector(
+                '.approach-tab[data-approach="' + targetApproach + '"]',
+              );
+              if (tabBtn) tabBtn.click();
+            },
+            current === "approaches" ? 0 : FADE_MS + 40,
+          );
+        });
+
+        /* ================= Shared helpers ================= */
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        const C_NONE = "border-line-strong bg-surface text-ink";
+        const C_A = "border-accent bg-accent-soft text-accent";
+        const C_B = "border-ok bg-ok-soft text-ok";
+        const C_C = "border-warn bg-warn-soft text-warn";
+        const C_MATCH = "border-ok bg-ok text-white";
+        const C_SWAP = "border-err bg-err-soft text-err";
+
+        function renderCellsInto(cellsElId, labelsElId, cells) {
+          const cellsEl = document.getElementById(cellsElId);
+          const labelsEl = document.getElementById(labelsElId);
+          if (!cellsEl || !labelsEl) return;
+          cellsEl.innerHTML = "";
+          labelsEl.innerHTML = "";
+          cells.forEach(function (c) {
+            const div = document.createElement("div");
+            div.className =
+              "w-9 h-9 md:w-10 md:h-10 flex items-center justify-center border-[1.5px] rounded-sm font-mono font-semibold text-xs md:text-sm transition-colors duration-150 " +
+              c.cls;
+            div.textContent = c.value;
+            cellsEl.appendChild(div);
+            const lab = document.createElement("div");
+            lab.className =
+              "w-9 md:w-10 text-center text-[11px] font-bold font-mono text-ink-faint h-3.5";
+            lab.textContent = c.label || "";
+            labelsEl.appendChild(lab);
+          });
+        }
+
+        /* ================= Approach 1: Opposite Ends ================= */
+        function oppositeCells(nums, left, right, match) {
+          return nums.map(function (v, i) {
+            let cls = C_NONE,
+              label = "";
+            if (i === left && i === right) {
+              cls = match ? C_MATCH : C_SWAP;
+              label = "L R";
+            } else if (i === left) {
+              cls = match ? C_MATCH : C_A;
+              label = "L";
+            } else if (i === right) {
+              cls = match ? C_MATCH : C_B;
+              label = "R";
+            }
+            return { value: v, cls: cls, label: label };
+          });
+        }
+
+        function buildOppositeEnds() {
+          const nums = [1, 2, 3, 4, 6, 8, 10];
+          const target = 10;
+          const codeLines = [
+            "let left = 0;",
+            "let right = nums.length - 1;",
+            "",
+            "while (left < right) {",
+            "  const sum = nums[left] + nums[right];",
+            "",
+            "  if (sum === target) {",
+            "    return [left, right];",
+            "  }",
+            "  if (sum < target) {",
+            "    left++;",
+            "  } else {",
+            "    right--;",
+            "  }",
+            "}",
+          ];
+          const steps = [];
+          let left = 0,
+            right = nums.length - 1;
+          steps.push({
+            lines: [0, 1],
+            cells: oppositeCells(nums, left, right),
+            note: "Initialize <b>left</b> at index 0 and <b>right</b> at the last index.",
+          });
+          while (left < right) {
+            const sum = nums[left] + nums[right];
+            steps.push({
+              lines: [4],
+              cells: oppositeCells(nums, left, right),
+              note:
+                "Compute <code>nums[left] + nums[right]</code> = <b>" +
+                nums[left] +
+                " + " +
+                nums[right] +
+                " = " +
+                sum +
+                "</b>.",
+            });
+            if (sum === target) {
+              steps.push({
+                lines: [6, 7],
+                cells: oppositeCells(nums, left, right, true),
+                note: '<span class="text-ok font-bold">Match found</span> — sum equals target. Return [left, right].',
+              });
+              break;
+            } else if (sum < target) {
+              steps.push({
+                lines: [9, 10],
+                cells: oppositeCells(nums, left, right),
+                note:
+                  sum +
+                  " &lt; " +
+                  target +
+                  " — every pair using this right value is too small too. Move <b>left</b> forward.",
+              });
+              left++;
+            } else {
+              steps.push({
+                lines: [11, 12],
+                cells: oppositeCells(nums, left, right),
+                note:
+                  sum +
+                  " &gt; " +
+                  target +
+                  " — every pair using this left value is too big too. Move <b>right</b> backward.",
+              });
+              right--;
+            }
+          }
+          return {
+            id: "opposite",
+            title: "Opposite Ends",
+            movement: "L →  ⋯  ← R",
+            blurb:
+              "Two pointers start at the two ends of a sorted array and move toward each other. Every comparison rules out an entire side.",
+            dataLabel: "nums = [1, 2, 3, 4, 6, 8, 10]  ·  target = 10",
+            codeLines: codeLines,
+            steps: steps,
+            edgeCases: [
+              "Empty array or a single element — there is no valid pair, guard before the loop starts.",
+              "No pair sums to the target — the loop must terminate when left meets right, not run forever.",
+              "Duplicate values that both participate in the answer, e.g. [target/2, target/2].",
+              "Target smaller than the smallest possible sum or larger than the largest — the loop exits immediately.",
+              "All elements identical — every pair produces the same sum, confirm your exit condition still holds.",
+            ],
+          };
+        }
+
+        /* ================= Approach 2: Same Direction (slow/fast write pointer) ================= */
+        function sameDirCells(arr, slow, fast) {
+          return arr.map(function (v, i) {
+            let cls = C_NONE,
+              label = "";
+            if (i === slow && i === fast) {
+              cls = C_SWAP;
+              label = "S F";
+            } else if (i === slow) {
+              cls = C_A;
+              label = "S";
+            } else if (i === fast) {
+              cls = C_C;
+              label = "F";
+            }
+            return { value: v, cls: cls, label: label };
+          });
+        }
+
+        function buildSameDirection() {
+          const original = [0, 1, 0, 3, 12];
+          const codeLines = [
+            "let slow = 0;",
+            "for (let fast = 0; fast < nums.length; fast++) {",
+            "  if (nums[fast] !== 0) {",
+            "    [nums[slow], nums[fast]] = [nums[fast], nums[slow]];",
+            "    slow++;",
+            "  }",
+            "}",
+          ];
+          const steps = [];
+          const arr = original.slice();
+          let slow = 0;
+          steps.push({
+            lines: [0],
+            cells: sameDirCells(arr, slow, -1),
+            note: "Initialize <b>slow</b> at 0 — this marks where the next non-zero value should land.",
+          });
+          for (let fast = 0; fast < arr.length; fast++) {
+            const isZero = arr[fast] === 0;
+            steps.push({
+              lines: [1, 2],
+              cells: sameDirCells(arr, slow, fast),
+              note:
+                "Check <code>nums[fast]</code> = " +
+                arr[fast] +
+                (isZero ? " — it's zero, skip." : " — not zero."),
+            });
+            if (!isZero) {
+              const tmp = arr[slow];
+              arr[slow] = arr[fast];
+              arr[fast] = tmp;
+              slow++;
+              steps.push({
+                lines: [3, 4],
+                cells: sameDirCells(arr, slow, fast),
+                note:
+                  "Swap the non-zero value into position <b>slow</b>, then advance slow to " +
+                  slow +
+                  ".",
+              });
+            }
+          }
+          steps.push({
+            lines: [6],
+            cells: sameDirCells(arr, slow, -1),
+            note: "Loop complete — every zero has been pushed to the back in a single pass, order preserved.",
+          });
+          return {
+            id: "samedir",
+            title: "Same Direction",
+            movement: "slow →  ⋯  → fast",
+            blurb:
+              "Both pointers move forward, but at different rules: fast scans everything, slow only advances when a value earns its next spot.",
+            dataLabel:
+              "nums = [0, 1, 0, 3, 12]  ·  goal: push zeroes to the end, in place",
+            codeLines: codeLines,
+            steps: steps,
+            edgeCases: [
+              "Array with no zeroes at all — slow and fast should stay in lockstep and nothing needs swapping.",
+              "Array that is all zeroes — slow never advances, which is correct.",
+              "A single-element array — loop body must still behave correctly for one iteration.",
+              "Zero used as a legitimate value elsewhere (not just falsy) — compare with strict equality, not truthiness.",
+              "Already-partitioned input — the algorithm should do zero unnecessary swaps, not just a correct answer.",
+            ],
+          };
+        }
+
+        /* ================= Approach 3: Fast & Slow (linked list) ================= */
+        function llCells(nodeVals, slow, fast, match) {
+          return nodeVals.map(function (v, i) {
+            let cls = C_NONE,
+              label = "";
+            if (i === slow && i === fast) {
+              cls = match ? C_MATCH : C_SWAP;
+              label = "S F";
+            } else if (i === slow) {
+              cls = C_A;
+              label = "S";
+            } else if (i === fast) {
+              cls = C_C;
+              label = "F";
+            }
+            return { value: v, cls: cls, label: label };
+          });
+        }
+
+        function buildFastSlow() {
+          const nodeVals = [3, 2, 0, -4, 5, 1];
+          const nextOf = function (i) {
+            return i === nodeVals.length - 1 ? 2 : i + 1;
+          };
+          const codeLines = [
+            "let slow = head;",
+            "let fast = head;",
+            "while (fast !== null && fast.next !== null) {",
+            "  slow = slow.next;",
+            "  fast = fast.next.next;",
+            "  if (slow === fast) {",
+            "    return true;",
+            "  }",
+            "}",
+            "return false;",
+          ];
+          const steps = [];
+          let slow = 0,
+            fast = 0;
+          steps.push({
+            lines: [0, 1],
+            cells: llCells(nodeVals, slow, fast),
+            note: "Both <b>slow</b> and <b>fast</b> start at the head node (index 0).",
+          });
+          let guard = 0;
+          while (guard < 8) {
+            guard++;
+            steps.push({
+              lines: [3],
+              cells: llCells(nodeVals, slow, fast),
+              note: "Advance <b>slow</b> one node forward.",
+            });
+            slow = nextOf(slow);
+            steps.push({
+              lines: [4],
+              cells: llCells(nodeVals, slow, fast),
+              note: "Advance <b>fast</b> two nodes forward.",
+            });
+            fast = nextOf(nextOf(fast));
+            if (slow === fast) {
+              steps.push({
+                lines: [5, 6],
+                cells: llCells(nodeVals, slow, fast, true),
+                note: '<span class="text-ok font-bold">slow === fast</span> — the pointers met inside the loop. A cycle exists.',
+              });
+              break;
+            } else {
+              steps.push({
+                lines: [5],
+                cells: llCells(nodeVals, slow, fast),
+                note: "slow and fast are on different nodes — the loop continues.",
+              });
+            }
+          }
+          return {
+            id: "fastslow",
+            title: "Fast & Slow",
+            movement: "slow →  ⋯  fast → →",
+            blurb:
+              "Both pointers start together but move at different speeds. If the structure loops back on itself, the faster one eventually laps the slower one.",
+            dataLabel:
+              "list = [3, 2, 0, -4, 5, 1]  ·  node 5 (value 1) links back to node 2 (value 0)",
+            caption:
+              "The dashed relationship: node index 5 does not point to null — it points back to node index 2, forming the cycle slow and fast are racing around.",
+            codeLines: codeLines,
+            steps: steps,
+            edgeCases: [
+              "Empty list — head is null, so the while condition must fail immediately rather than dereference null.",
+              "Single node with no cycle — fast.next is null on the first check, loop exits cleanly.",
+              "Single node that cycles to itself — slow and fast meet on the very first step.",
+              'Even-length vs odd-length lists change where fast lands relative to slow — verify both when this pattern is reused for "find the middle".',
+              "Cycle that starts at the head itself, versus a cycle that starts partway through — detection still works the same way, but locating the cycle's start node needs a second phase.",
+            ],
+          };
+        }
+
+        /* ================= Approach 4: Partitioning (Dutch National Flag) ================= */
+        function partCells(arr, low, mid, high) {
+          return arr.map(function (v, i) {
+            const labels = [];
+            if (i === low) labels.push("L");
+            if (i === mid) labels.push("M");
+            if (i === high) labels.push("H");
+            let cls = C_NONE;
+            if (labels.length > 1) cls = C_SWAP;
+            else if (i === low) cls = C_A;
+            else if (i === mid) cls = C_C;
+            else if (i === high) cls = C_B;
+            return { value: v, cls: cls, label: labels.join(" ") };
+          });
+        }
+
+        function buildPartitioning() {
+          const original = [2, 0, 2, 1, 1, 0];
+          const codeLines = [
+            "let low = 0, mid = 0, high = nums.length - 1;",
+            "while (mid <= high) {",
+            "  if (nums[mid] === 0) {",
+            "    swap(low, mid);",
+            "    low++;",
+            "    mid++;",
+            "  } else if (nums[mid] === 1) {",
+            "    mid++;",
+            "  } else {",
+            "    swap(mid, high);",
+            "    high--;",
+            "  }",
+            "}",
+          ];
+          const steps = [];
+          const arr = original.slice();
+          let low = 0,
+            mid = 0,
+            high = arr.length - 1;
+          steps.push({
+            lines: [0],
+            cells: partCells(arr, low, mid, high),
+            note: "Initialize <b>low</b> and <b>mid</b> at the start, <b>high</b> at the end.",
+          });
+          let guard = 0;
+          while (mid <= high && guard < 12) {
+            guard++;
+            const v = arr[mid];
+            steps.push({
+              lines: [1, 2],
+              cells: partCells(arr, low, mid, high),
+              note: "Check <code>nums[mid]</code> = " + v + ".",
+            });
+            if (v === 0) {
+              const t = arr[low];
+              arr[low] = arr[mid];
+              arr[mid] = t;
+              low++;
+              mid++;
+              steps.push({
+                lines: [3, 4, 5],
+                cells: partCells(arr, low, mid, high),
+                note: "It's a 0 — swap it to the <b>low</b> boundary, then advance both low and mid.",
+              });
+            } else if (v === 1) {
+              mid++;
+              steps.push({
+                lines: [6, 7],
+                cells: partCells(arr, low, mid, high),
+                note: "It's a 1 — already in the correct middle region. Just advance mid.",
+              });
+            } else {
+              const t = arr[mid];
+              arr[mid] = arr[high];
+              arr[high] = t;
+              high--;
+              steps.push({
+                lines: [8, 9, 10],
+                cells: partCells(arr, low, mid, high),
+                note: "It's a 2 — swap it to the <b>high</b> boundary and shrink high. mid stays put, since the swapped-in value is still unchecked.",
+              });
+            }
+          }
+          steps.push({
+            lines: [12],
+            cells: partCells(arr, low, mid, high),
+            note: "mid has passed high — the array is fully partitioned into 0s, 1s, then 2s.",
+          });
+          return {
+            id: "partition",
+            title: "Partitioning",
+            movement: "low → | mid → | ← high",
+            blurb:
+              "Three pointers divide the array into regions in a single pass. low and high mark closed boundaries; mid is the pointer actively scanning between them.",
+            dataLabel:
+              "nums = [2, 0, 2, 1, 1, 0]  ·  goal: group into 0s, then 1s, then 2s",
+            codeLines: codeLines,
+            steps: steps,
+            edgeCases: [
+              "Array of length 0 or 1 — the loop should simply not run, or run once safely.",
+              "Every element is the same value (all 0s, all 1s, or all 2s) — mid should sail straight through to high.",
+              "Already-sorted input — the algorithm should still terminate correctly, ideally with minimal swaps.",
+              "Reverse-sorted input, e.g. [2, 1, 0] — stresses every branch of the if/else-if/else.",
+              "Forgetting that swapping in a 2 does not advance mid — the freshly swapped-in value at mid must be re-examined next.",
+            ],
+          };
+        }
+
+        /* ================= Render approach panels + wire step engine ================= */
+        const APPROACHES = [
+          buildOppositeEnds(),
+          buildSameDirection(),
+          buildFastSlow(),
+          buildPartitioning(),
+        ];
+        const APPROACH_BY_ID = {};
+        APPROACHES.forEach(function (a) {
+          APPROACH_BY_ID[a.id] = a;
+        });
+
+        function approachPanelHTML(app) {
+          const isFirst = app.id === "opposite";
+          return (
+            '<div class="approach-panel' +
+            (isFirst ? "" : " hidden") +
+            '" id="panel-' +
+            app.id +
+            '" data-approach-panel="' +
+            app.id +
+            '">' +
+            '<div class="arrowline inline-block font-mono text-[12px] font-bold text-accent bg-accent-soft border border-accent-border rounded-full px-3 py-1 mb-3">' +
+            app.movement +
+            "</div>" +
+            '<p class="mb-3.5 text-[14.5px]">' +
+            app.blurb +
+            "</p>" +
+            '<div class="my-4">' +
+            '<div class="flex items-center justify-between bg-[#1c1e26] border border-[#1c1e26] border-b-0 rounded-t-md px-3 py-1.5">' +
+            '<span class="text-[11px] font-bold uppercase tracking-wide text-[#9aa0ac]">JavaScript · ' +
+            escapeHtml(app.title) +
+            "</span>" +
+            '<button class="copy-btn font-sans text-[11.5px] font-bold text-[#c7cbd3] bg-transparent border border-[#3a3d47] rounded-sm px-2.5 py-0.5 cursor-pointer hover:bg-[#2a2d38] hover:text-white" type="button">Copy</button>' +
+            "</div>" +
+            '<div id="code-' +
+            app.id +
+            '" class="code-block m-0 bg-[#1c1e26] text-[#e3e5ea] p-4 rounded-b-md overflow-x-auto text-[13px] leading-[1.8] font-mono"></div>' +
+            "</div>" +
+            '<div class="border border-line rounded-md p-5 px-5 pt-5 pb-4 my-4">' +
+            '<div class="font-mono text-[12.5px] text-ink-muted mb-3.5">' +
+            escapeHtml(app.dataLabel) +
+            "</div>" +
+            '<div class="flex justify-center gap-1.5 mb-1.5 flex-wrap" id="labels-' +
+            app.id +
+            '"></div>' +
+            '<div class="flex justify-center gap-1.5 my-1.5 mb-3 flex-wrap" id="cells-' +
+            app.id +
+            '"></div>' +
+            (app.caption
+              ? '<div class="text-center text-[12px] text-ink-faint mb-3.5 max-w-[520px] mx-auto">' +
+                escapeHtml(app.caption) +
+                "</div>"
+              : "") +
+            '<div class="text-center text-[14px] p-2.5 px-3.5 rounded-sm bg-surface-subtle border border-line mb-4 min-h-[22px]" id="status-' +
+            app.id +
+            '"></div>' +
+            '<div class="flex items-center justify-center gap-3.5">' +
+            '<button class="font-sans text-[13.5px] font-bold px-4 py-1.5 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:enabled:border-accent hover:enabled:text-accent disabled:opacity-35 disabled:cursor-not-allowed" id="prev-' +
+            app.id +
+            '" type="button">Previous</button>' +
+            '<span class="font-mono text-[13px] text-ink-muted min-w-[86px] text-center" id="count-' +
+            app.id +
+            '"></span>' +
+            '<button class="font-sans text-[13.5px] font-bold px-4 py-1.5 border border-line-strong bg-surface text-ink rounded-sm cursor-pointer hover:enabled:border-accent hover:enabled:text-accent disabled:opacity-35 disabled:cursor-not-allowed" id="next-' +
+            app.id +
+            '" type="button">Next</button>' +
+            "</div></div>" +
+            '<h4 class="text-[12.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-6 mb-2.5">Edge Cases to Watch</h4>' +
+            '<div class="border border-warn-border bg-warn-soft rounded-md p-3.5 px-4">' +
+            '<ul class="text-[13.6px] pl-4.5 m-0 space-y-1.5">' +
+            app.edgeCases
+              .map(function (e) {
+                return "<li>" + escapeHtml(e) + "</li>";
+              })
+              .join("") +
+            "</ul>" +
+            "</div></div>"
+          );
+        }
+
+        const approachPanelsEl = document.getElementById("approachPanels");
+        approachPanelsEl.innerHTML = APPROACHES.map(approachPanelHTML).join("");
+
+        function renderCodeLines(app) {
+          const codeEl = document.getElementById("code-" + app.id);
+          codeEl.dataset.raw = app.codeLines.join("\n");
+          codeEl.innerHTML = app.codeLines
+            .map(function (line, i) {
+              return (
+                '<div class="code-line flex px-1.5 rounded-sm" data-line="' +
+                i +
+                '"><span class="select-none inline-block w-6 text-right pr-3 text-[#5b5f6b]">' +
+                (i + 1) +
+                '</span><span class="whitespace-pre">' +
+                (line.length ? escapeHtml(line) : " ") +
+                "</span></div>"
+              );
+            })
+            .join("");
+        }
+
+        function updateApproachStep(app) {
+          const step = app.steps[app.stepIndex];
+          const codeEl = document.getElementById("code-" + app.id);
+          Array.prototype.forEach.call(
+            codeEl.querySelectorAll(".code-line"),
+            function (el) {
+              const idx = Number(el.dataset.line);
+              el.classList.toggle("code-hl", step.lines.indexOf(idx) !== -1);
+            },
+          );
+          renderCellsInto("cells-" + app.id, "labels-" + app.id, step.cells);
+          document.getElementById("status-" + app.id).innerHTML = step.note;
+          document.getElementById("count-" + app.id).textContent =
+            "Step " + (app.stepIndex + 1) + " / " + app.steps.length;
+          document.getElementById("prev-" + app.id).disabled =
+            app.stepIndex === 0;
+          document.getElementById("next-" + app.id).disabled =
+            app.stepIndex === app.steps.length - 1;
+        }
+
+        APPROACHES.forEach(function (app) {
+          app.stepIndex = 0;
+          renderCodeLines(app);
+          updateApproachStep(app);
+          document
+            .getElementById("prev-" + app.id)
+            .addEventListener("click", function () {
+              if (app.stepIndex > 0) {
+                app.stepIndex--;
+                updateApproachStep(app);
+              }
+            });
+          document
+            .getElementById("next-" + app.id)
+            .addEventListener("click", function () {
+              if (app.stepIndex < app.steps.length - 1) {
+                app.stepIndex++;
+                updateApproachStep(app);
+              }
+            });
+        });
+
+        const approachTabs = document.getElementById("approachTabs");
+        approachTabs.addEventListener("click", function (e) {
+          const btn = e.target.closest(".approach-tab");
+          if (!btn) return;
+          const id = btn.dataset.approach;
+          approachTabs.querySelectorAll(".approach-tab").forEach(function (b) {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.classList.toggle("bg-ink", isActive);
+            b.classList.toggle("border-ink", isActive);
+            b.classList.toggle("text-white", isActive);
+            b.classList.toggle("bg-surface", !isActive);
+            b.classList.toggle("border-line-strong", !isActive);
+            b.classList.toggle("text-ink-muted", !isActive);
+          });
+          document.querySelectorAll(".approach-panel").forEach(function (p) {
+            p.classList.toggle("hidden", p.dataset.approachPanel !== id);
+          });
+        });
+
+        /* ================= Merged Problem Library (library + real interview framing) ================= */
+        const PROBLEMS = [
+          {
+            name: "Two Sum II — Input Array Is Sorted",
+            difficulty: "Easy",
+            approach: "opposite",
+            priority: "🔴",
+            lpa: "<6 LPA",
+            description:
+              "Given a 1-indexed array of integers sorted in non-decreasing order, find two numbers such that they add up to a specific target. Return the indices of the two numbers, 1-indexed.",
+            companies: ["Amazon", "Flipkart", "Paytm"],
+            scenario:
+              "A finance app hands you a sorted list of transaction amounts and a flagged threshold. Find the two transactions that sum exactly to it, in place, without extra memory.",
+            clues: [
+              "The array is already sorted",
+              "You need exactly one pair, not all pairs",
+              "The output is indices, not values",
+              "There is guaranteed to be exactly one solution",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "The array is already sorted — what does that tell you about scanning from both ends at once, instead of checking every pair?",
+              },
+              {
+                label: "Direction",
+                text: "If the sum of the two ends is too small, one side is holding all the larger values. Which pointer should move to reach them?",
+              },
+              {
+                label: "Strong",
+                text: "Increase left when the sum is too small, decrease right when it's too large, and stop the moment they produce the target — don't let left and right cross.",
+              },
+            ],
+            mistakes: [
+              "Forgetting the required output is 1-indexed, not 0-indexed",
+              "Using left <= right, which allows the same element to pair with itself",
+              "Falling back to a nested loop out of habit and ignoring the sorted property",
+              "Not handling the case where left and right start adjacent to each other",
+            ],
+            approachText:
+              "Initialize left = 0 and right = n - 1. Compare nums[left] + nums[right] to the target. If it matches, return the (1-indexed) pair. If the sum is too small, increment left; if too large, decrement right.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let left = 0;\nlet right = numbers.length - 1;\n\nwhile (left < right) {\n    const sum = numbers[left] + numbers[right];\n    if (sum === target) {\n        return [left + 1, right + 1];\n    }\n    if (sum < target) {\n        left++;\n    } else {\n        right--;\n    }\n}",
+            leetcode:
+              "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+            gfg: "https://www.geeksforgeeks.org/?s=two+sum+sorted+array",
+          },
+          {
+            name: "Valid Palindrome",
+            difficulty: "Easy",
+            approach: "opposite",
+            priority: "🟠",
+            lpa: "<6 LPA",
+            description:
+              "Given a string, determine if it is a palindrome, considering only alphanumeric characters and ignoring case.",
+            companies: ["Adobe", "Yahoo", "LinkedIn"],
+            scenario:
+              "A URL-shortener validates whether a user-submitted slug reads the same forwards and backwards once hyphens and case are stripped out, to auto-flag 'vanity palindrome' links.",
+            clues: [
+              "Comparing characters from both ends of a string",
+              "Non-alphanumeric characters must be ignored",
+              "Case should not affect the comparison",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "A palindrome reads the same from both directions — which two positions would you compare first?",
+              },
+              {
+                label: "Direction",
+                text: "What should happen when one side points at a character that isn't a letter or digit?",
+              },
+              {
+                label: "Strong",
+                text: "Advance each pointer independently past non-alphanumeric characters before comparing, lowercase both, then compare and step inward.",
+              },
+            ],
+            mistakes: [
+              "Forgetting to lowercase characters before comparing",
+              "Skipping invalid characters on only one side, which misaligns the pointers",
+              "Off-by-one errors when advancing past a skipped character",
+              "Not handling an empty string or single-character input",
+            ],
+            approachText:
+              "Use left and right pointers starting at the two ends. Advance left while it points at a non-alphanumeric character, and move right backward the same way. Compare the lowercased characters; if they differ, return false.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "function isAlnum(ch) {\n    return /[a-z0-9]/i.test(ch);\n}\n\nlet left = 0;\nlet right = s.length - 1;\n\nwhile (left < right) {\n    while (left < right && !isAlnum(s[left])) left++;\n    while (left < right && !isAlnum(s[right])) right--;\n\n    if (s[left].toLowerCase() !== s[right].toLowerCase()) {\n        return false;\n    }\n    left++;\n    right--;\n}\nreturn true;",
+            leetcode: "https://leetcode.com/problems/valid-palindrome/",
+            gfg: "https://www.geeksforgeeks.org/?s=valid+palindrome+string",
+          },
+          {
+            name: "Remove Duplicates from Sorted Array",
+            difficulty: "Easy",
+            approach: "samedir",
+            priority: "🟠",
+            lpa: "<6 LPA",
+            description:
+              "Given a sorted array, remove duplicates in place so each element appears only once, and return the number of unique elements.",
+            companies: ["Meta", "Uber", "Microsoft"],
+            scenario:
+              "Deduplicate a sorted stream of sensor readings in place, and report back how many distinct readings remain, without allocating a second array.",
+            clues: [
+              "Array is sorted, so duplicates are adjacent",
+              "Must modify the array in place",
+              "Need a running count of unique elements, not a new array",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Since the array is sorted, duplicates are always next to each other — how could a 'slow' pointer track the last unique value seen?",
+              },
+              {
+                label: "Direction",
+                text: "The fast pointer scans ahead through every element. When should it tell the slow pointer to advance?",
+              },
+              {
+                label: "Strong",
+                text: "When nums[fast] differs from nums[slow], increment slow first, then copy nums[fast] into nums[slow].",
+              },
+            ],
+            mistakes: [
+              "Trying to physically delete elements instead of overwriting positions in place",
+              "Comparing nums[fast] to nums[fast - 1] instead of to nums[slow]",
+              "Forgetting to return slow + 1 as the count of unique elements",
+              "Mishandling an empty input array",
+            ],
+            approachText:
+              "slow marks the last position of a confirmed-unique run. fast scans forward; whenever nums[fast] != nums[slow], slow advances and nums[fast] is copied into the new slow position.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "if (nums.length === 0) return 0;\n\nlet slow = 0;\n\nfor (let fast = 1; fast < nums.length; fast++) {\n    if (nums[fast] !== nums[slow]) {\n        slow++;\n        nums[slow] = nums[fast];\n    }\n}\nreturn slow + 1;",
+            leetcode:
+              "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+            gfg: "https://www.geeksforgeeks.org/?s=remove+duplicates+sorted+array",
+          },
+          {
+            name: "Move Zeroes",
+            difficulty: "Easy",
+            approach: "samedir",
+            priority: "🟡",
+            lpa: "<6 LPA",
+            description:
+              "Given an array, move all zeroes to the end while maintaining the relative order of the non-zero elements, in place.",
+            companies: ["Amazon", "Walmart Labs"],
+            scenario:
+              "Push every empty-cart placeholder ('0' item) to the end of an order array while keeping the real items in their original order — no extra array allowed.",
+            clues: [
+              "In-place array modification",
+              "Order of non-zero elements must be preserved",
+              "Zeroes are a special-cased value, not a sum condition",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "What if a slow pointer tracked 'where the next non-zero value should go'?",
+              },
+              {
+                label: "Direction",
+                text: "Do you actually need to write zeroes explicitly, or can swapping handle placement for you?",
+              },
+              {
+                label: "Strong",
+                text: "When nums[fast] is non-zero, swap nums[slow] and nums[fast], then advance slow. Zeroes end up shifted to the back automatically.",
+              },
+            ],
+            mistakes: [
+              "Shifting elements one at a time, which costs O(n²)",
+              "Overwriting values directly instead of swapping, which loses data",
+              "Advancing slow on every iteration instead of only on non-zero values",
+              "Adding an unnecessary extra pass to fill in zeroes when swapping already handles it",
+            ],
+            approachText:
+              "fast scans every element. slow marks the next open slot for a non-zero value. Swap nums[slow] and nums[fast] whenever nums[fast] is non-zero, then advance slow.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let slow = 0;\n\nfor (let fast = 0; fast < nums.length; fast++) {\n    if (nums[fast] !== 0) {\n        [nums[slow], nums[fast]] = [nums[fast], nums[slow]];\n        slow++;\n    }\n}",
+            leetcode: "https://leetcode.com/problems/move-zeroes/",
+            gfg: "https://www.geeksforgeeks.org/?s=move+zeroes+to+end",
+          },
+          {
+            name: "Merge Sorted Array",
+            difficulty: "Easy",
+            approach: "opposite",
+            priority: "🔴",
+            lpa: "<6 LPA",
+            description:
+              "You are given two sorted arrays, nums1 and nums2. nums1 has extra trailing space to hold nums2's elements. Merge nums2 into nums1 in place, as one sorted array.",
+            companies: ["Amazon", "Bloomberg"],
+            scenario:
+              "Two sorted leaderboards need to become one sorted leaderboard, in place, using only the extra capacity already reserved at the end of the first array.",
+            clues: [
+              "Two sorted inputs merging into one",
+              "One array has pre-allocated extra space at the end",
+              "In-place merge without an auxiliary array",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Why is merging from the front risky when nums1 already has values in the slots you'd want to write to?",
+              },
+              {
+                label: "Direction",
+                text: "What if you filled the array from the last index backward instead of the first index forward?",
+              },
+              {
+                label: "Strong",
+                text: "Compare the tail elements of both arrays, place the larger one at the last open slot, and move that pointer and the write index backward.",
+              },
+            ],
+            mistakes: [
+              "Merging from the front, which overwrites values in nums1 before they've been read",
+              "Forgetting to copy leftover elements from nums2 once nums1's original values are exhausted",
+              "Off-by-one on the write index — it should start at m + n - 1",
+              "Assuming leftover nums1 elements need to be explicitly copied when they're already correctly placed",
+            ],
+            approachText:
+              "Use three pointers: i at the last real element of nums1 (m - 1), j at the last element of nums2 (n - 1), and k at the last index of the merged array (m + n - 1). Place the larger of nums1[i] and nums2[j] at k, moving inward.",
+            complexity: { time: "O(m + n)", space: "O(1)" },
+            solution:
+              "let i = m - 1;\nlet j = n - 1;\nlet k = m + n - 1;\n\nwhile (j >= 0) {\n    if (i >= 0 && nums1[i] > nums2[j]) {\n        nums1[k] = nums1[i];\n        i--;\n    } else {\n        nums1[k] = nums2[j];\n        j--;\n    }\n    k--;\n}",
+            leetcode: "https://leetcode.com/problems/merge-sorted-array/",
+            gfg: "https://www.geeksforgeeks.org/?s=merge+two+sorted+arrays+in+place",
+          },
+          {
+            name: "Squares of a Sorted Array",
+            difficulty: "Easy",
+            approach: "opposite",
+            priority: "🟡",
+            lpa: "<6 LPA",
+            description:
+              "Given an array sorted in non-decreasing order (which may include negative numbers), return an array of the squares of each number, sorted in non-decreasing order.",
+            companies: ["Bloomberg", "Morgan Stanley"],
+            scenario:
+              "A trading system stores signed price deltas sorted by value. Risk reporting needs the deltas' squared magnitudes back in sorted order for a chart, without re-sorting from scratch.",
+            clues: [
+              "Sorted input that may contain negatives",
+              "Squaring changes the ordering",
+              "Output must be sorted",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Where in the array could the single largest square possibly come from?",
+              },
+              {
+                label: "Direction",
+                text: "Since negatives square to positive values, the largest-magnitude number sits at one of the two ends — how do you build the answer from that?",
+              },
+              {
+                label: "Strong",
+                text: "Compare abs(nums[left]) and abs(nums[right]); place the larger square at the end of the result array, and move that pointer inward.",
+              },
+            ],
+            mistakes: [
+              "Squaring every element then sorting, which misses the O(n) opportunity",
+              "Forgetting that negative numbers can produce the largest squares",
+              "Filling the result array from the front instead of from the back",
+              "Off-by-one on the result array's write index",
+            ],
+            approachText:
+              "Two pointers at the array's ends. Compare the absolute values at left and right, square the larger, and place it at the current back position of the result array, moving inward.",
+            complexity: { time: "O(n)", space: "O(n) for the output" },
+            solution:
+              "const n = nums.length;\nconst result = new Array(n);\nlet left = 0;\nlet right = n - 1;\n\nfor (let k = n - 1; k >= 0; k--) {\n    if (Math.abs(nums[left]) > Math.abs(nums[right])) {\n        result[k] = nums[left] * nums[left];\n        left++;\n    } else {\n        result[k] = nums[right] * nums[right];\n        right--;\n    }\n}\nreturn result;",
+            leetcode:
+              "https://leetcode.com/problems/squares-of-a-sorted-array/",
+            gfg: "https://www.geeksforgeeks.org/?s=squares+of+sorted+array",
+          },
+          {
+            name: "Valid Palindrome II",
+            difficulty: "Medium",
+            approach: "opposite",
+            priority: "🟠",
+            lpa: "<12 LPA",
+            description:
+              "Given a string, return true if it can become a palindrome after deleting at most one character.",
+            companies: ["Zoho", "Freshworks", "Facebook"],
+            scenario:
+              "A typo-tolerant username checker should accept a handle as a 'near palindrome' if deleting a single character would make it one — used to flag accidental-palindrome usernames for a fun badge.",
+            clues: [
+              "Palindrome check with exactly one allowed mismatch",
+              "A single deletion is permitted, not a full edit distance",
+              "Branches into two sub-checks after the first mismatch",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Start with a normal palindrome check — what happens the first time the two ends don't match?",
+              },
+              {
+                label: "Direction",
+                text: "You're allowed exactly one deletion. From which side could removing a character fix the mismatch?",
+              },
+              {
+                label: "Strong",
+                text: "On the first mismatch, check whether skipping left+1..right is a palindrome, or whether skipping left..right-1 is — return true if either sub-range checks out.",
+              },
+            ],
+            mistakes: [
+              "Allowing more than one deletion by not stopping after the first mismatch",
+              "Only trying one of the two skip options instead of checking both",
+              "Restarting the check from scratch instead of continuing from the mismatch point",
+              "Forgetting the remaining substring must itself be verified as a complete palindrome",
+            ],
+            approachText:
+              "Run a standard two-pointer palindrome scan. On the first mismatch, try two sub-checks — skip the left character, or skip the right character — and return true if either resulting range is a palindrome.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "function isPalindromeRange(s, i, j) {\n    while (i < j) {\n        if (s[i] !== s[j]) return false;\n        i++;\n        j--;\n    }\n    return true;\n}\n\nlet left = 0;\nlet right = s.length - 1;\n\nwhile (left < right) {\n    if (s[left] !== s[right]) {\n        return isPalindromeRange(s, left + 1, right) ||\n               isPalindromeRange(s, left, right - 1);\n    }\n    left++;\n    right--;\n}\nreturn true;",
+            leetcode: "https://leetcode.com/problems/valid-palindrome-ii/",
+            gfg: "https://www.geeksforgeeks.org/?s=valid+palindrome+2+one+deletion",
+          },
+          {
+            name: "Container With Most Water",
+            difficulty: "Medium",
+            approach: "opposite",
+            priority: "🔴",
+            lpa: "<12 LPA",
+            description:
+              "Given an array of heights, find two lines that, together with the x-axis, form a container that holds the most water.",
+            companies: ["Google", "Amazon", "Adobe"],
+            scenario:
+              "A skyline-rendering tool needs to find the two building outlines that would frame the largest rectangular banner ad drawn between them.",
+            clues: [
+              "Maximize an area between two positions",
+              "Width shrinks every time a pointer moves inward",
+              "Height is bounded by the shorter of the two lines",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Area depends on width times the shorter of the two heights — what happens to width as the pointers move toward each other?",
+              },
+              {
+                label: "Direction",
+                text: "If you move the taller pointer inward, can the area ever increase?",
+              },
+              {
+                label: "Strong",
+                text: "Always move the pointer at the shorter line; it's the only move that has any chance of finding a larger area.",
+              },
+            ],
+            mistakes: [
+              "Moving the taller pointer, which can never improve the area",
+              "Not understanding why the shorter side specifically must move",
+              "Recomputing the maximum only at the end instead of tracking it as pointers move",
+              "Off-by-one in the width calculation — it's right - left, not right - left + 1",
+            ],
+            approachText:
+              "Place left and right at the array's ends. Track the maximum area seen. At each step, compute the current area, then move the pointer at the shorter height inward.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let left = 0;\nlet right = height.length - 1;\nlet maxArea = 0;\n\nwhile (left < right) {\n    const width = right - left;\n    const boundedHeight = Math.min(height[left], height[right]);\n    maxArea = Math.max(maxArea, width * boundedHeight);\n\n    if (height[left] < height[right]) {\n        left++;\n    } else {\n        right--;\n    }\n}\nreturn maxArea;",
+            leetcode:
+              "https://leetcode.com/problems/container-with-most-water/",
+            gfg: "https://www.geeksforgeeks.org/?s=container+with+most+water",
+          },
+          {
+            name: "3Sum",
+            difficulty: "Medium",
+            approach: "opposite",
+            priority: "🔴",
+            lpa: "<12 LPA",
+            description:
+              "Given an array of integers, return all unique triplets that sum to zero.",
+            companies: ["Google", "Meta", "Apple", "Microsoft"],
+            scenario:
+              "Find every trio of price adjustments in a ledger that cancel out to zero net change, without reporting the same trio twice — a classic screening question at nearly every product company.",
+            clues: [
+              "Three elements instead of two",
+              "Sorting exposes a nested two-pointer structure",
+              "Duplicate results must be avoided, not just duplicate work",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "What happens if you sort the numbers first?",
+              },
+              {
+                label: "Direction",
+                text: "After fixing one number, what classic problem remains for the rest of the array?",
+              },
+              {
+                label: "Strong",
+                text: "Fix i, then use left = i + 1 and right = n - 1 to search for -nums[i], skipping duplicate values at every position.",
+              },
+            ],
+            mistakes: [
+              "Forgetting to sort the array first",
+              "Returning duplicate triplets",
+              "Not skipping duplicate values for i",
+              "Not skipping duplicates after finding a valid triplet",
+              "Incorrectly moving both pointers at once instead of one at a time",
+              "Missing boundary conditions when the array has fewer than 3 elements",
+            ],
+            approachText:
+              "Sort the array. For each index i, skip duplicate values, then run the standard opposite-ends two-pointer search for a pair summing to -nums[i], skipping duplicates on both the left and right pointers as well.",
+            complexity: {
+              time: "O(n²)",
+              space: "O(1) extra (excluding sort and output)",
+            },
+            solution:
+              "nums.sort((a, b) => a - b);\nconst result = [];\n\nfor (let i = 0; i < nums.length - 2; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue;\n\n    let left = i + 1;\n    let right = nums.length - 1;\n\n    while (left < right) {\n        const sum = nums[i] + nums[left] + nums[right];\n        if (sum === 0) {\n            result.push([nums[i], nums[left], nums[right]]);\n            while (left < right && nums[left] === nums[left + 1]) left++;\n            while (left < right && nums[right] === nums[right - 1]) right--;\n            left++;\n            right--;\n        } else if (sum < 0) {\n            left++;\n        } else {\n            right--;\n        }\n    }\n}\nreturn result;",
+            leetcode: "https://leetcode.com/problems/3sum/",
+            gfg: "https://www.geeksforgeeks.org/?s=find+triplets+with+zero+sum",
+          },
+          {
+            name: "Sort Colors",
+            difficulty: "Medium",
+            approach: "partition",
+            priority: "🔴",
+            lpa: "<6 LPA",
+            description:
+              "Given an array containing only 0s, 1s, and 2s, sort it in place in a single pass (Dutch National Flag problem).",
+            companies: ["Microsoft", "Google", "Adobe"],
+            scenario:
+              "A CI dashboard gets a mixed list of build statuses — failed, pending, passed. Rearrange them in one pass so failures sort first, pending in the middle, and passing builds last.",
+            clues: [
+              "Only three distinct values",
+              "In-place, single pass expected",
+              "Three regions being maintained simultaneously",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Instead of counting values and rewriting the array, could three pointers partition it in a single pass?",
+              },
+              {
+                label: "Direction",
+                text: "What region of the array does each of low, mid, and high represent as the algorithm runs?",
+              },
+              {
+                label: "Strong",
+                text: "Swap 0s to the front using low and advance both; leave 1s in place and advance mid; swap 2s to the back using high without advancing mid, since the swapped-in value is still unchecked.",
+              },
+            ],
+            mistakes: [
+              "Advancing mid after swapping with high, before the newly swapped-in value has been checked",
+              "Using a two-pass counting sort when a single pass is expected",
+              "Losing track of what each pointer's region actually represents",
+              "Incorrect loop termination — the loop should run while mid <= high",
+            ],
+            approachText:
+              "Maintain three pointers: low (boundary for 0s), mid (current element), and high (boundary for 2s). Swap based on nums[mid]'s value, advancing mid except when swapping with high.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let low = 0;\nlet mid = 0;\nlet high = nums.length - 1;\n\nwhile (mid <= high) {\n    if (nums[mid] === 0) {\n        [nums[low], nums[mid]] = [nums[mid], nums[low]];\n        low++;\n        mid++;\n    } else if (nums[mid] === 1) {\n        mid++;\n    } else {\n        [nums[mid], nums[high]] = [nums[high], nums[mid]];\n        high--;\n    }\n}",
+            leetcode: "https://leetcode.com/problems/sort-colors/",
+            gfg: "https://www.geeksforgeeks.org/?s=sort+an+array+of+0s+1s+and+2s",
+          },
+          {
+            name: "Boats to Save People",
+            difficulty: "Medium",
+            approach: "opposite",
+            priority: "🟡",
+            lpa: "<6 LPA",
+            description:
+              "Each boat carries at most two people, subject to a weight limit. Given people's weights, return the minimum number of boats needed.",
+            companies: ["Uber", "Ola"],
+            scenario:
+              "A ride-pooling feature pairs riders by weight capacity per vehicle trip, minimizing total trips while respecting a max combined weight per trip.",
+            clues: [
+              "Pairing decision under a weight constraint",
+              "Sorting exposes a greedy opposite-ends strategy",
+              "Minimizing a count, not finding a specific pair",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Should the heaviest person always ride alone, or could they sometimes be paired with someone?",
+              },
+              {
+                label: "Direction",
+                text: "If you sort everyone by weight, which two people are the best candidates to try pairing first?",
+              },
+              {
+                label: "Strong",
+                text: "Pair the lightest and heaviest remaining people; if their combined weight fits, move both pointers inward, otherwise the heaviest goes alone and only the right pointer moves.",
+              },
+            ],
+            mistakes: [
+              "Not sorting the weights first",
+              "Always incrementing both pointers regardless of whether the pair actually fits",
+              "Off-by-one in the boat count when left and right cross",
+              "Assuming more than two people could ever share a boat",
+            ],
+            approachText:
+              "Sort weights. Use left and right pointers. If the lightest and heaviest sum within the limit, both share a boat and both pointers move; otherwise the heaviest takes a boat alone and only right moves.",
+            complexity: { time: "O(n log n)", space: "O(1)" },
+            solution:
+              "people.sort((a, b) => a - b);\nlet left = 0;\nlet right = people.length - 1;\nlet boats = 0;\n\nwhile (left <= right) {\n    if (people[left] + people[right] <= limit) {\n        left++;\n    }\n    right--;\n    boats++;\n}\nreturn boats;",
+            leetcode: "https://leetcode.com/problems/boats-to-save-people/",
+            gfg: "https://www.geeksforgeeks.org/?s=boats+to+save+people",
+          },
+          {
+            name: "Backspace String Compare",
+            difficulty: "Medium",
+            approach: "samedir",
+            priority: "🟠",
+            lpa: "<12 LPA",
+            description:
+              "Given two strings that may contain '#' characters representing a backspace, determine whether they become equal after processing all backspaces.",
+            companies: ["Microsoft", "Google"],
+            scenario:
+              "A chat app's edit log stores raw keystrokes including backspaces. Support needs to verify two logs produced the same final message without replaying them into full strings first.",
+            clues: [
+              "Characters can be cancelled by later characters",
+              "Processing direction matters",
+              "Comparison must happen on the resulting, not the raw, strings",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Backspaces cancel characters that came before them — which scanning direction makes that easier to resolve?",
+              },
+              {
+                label: "Direction",
+                text: "What if you scanned each string from the back, keeping a count of pending backspaces to skip?",
+              },
+              {
+                label: "Strong",
+                text: "Walk both strings from the end simultaneously, skipping any character cancelled by a pending '#', and compare the next valid character from each side.",
+              },
+            ],
+            mistakes: [
+              "Processing left to right, which requires an explicit stack and is easy to get wrong",
+              "Forgetting a single character can be cancelled by multiple stacked backspaces",
+              "Not handling strings of different lengths once skips are applied",
+              "Comparing raw indices instead of the actual resulting characters",
+            ],
+            approachText:
+              "Two pointers start at the end of each string. A helper advances a pointer backward, skipping characters cancelled by backspaces. Compare the next valid character from each string at every step.",
+            complexity: { time: "O(n + m)", space: "O(1)" },
+            solution:
+              "function nextValidIndex(str, index) {\n    let skip = 0;\n    while (index >= 0) {\n        if (str[index] === '#') {\n            skip++;\n            index--;\n        } else if (skip > 0) {\n            skip--;\n            index--;\n        } else {\n            break;\n        }\n    }\n    return index;\n}\n\nlet i = s.length - 1;\nlet j = t.length - 1;\n\nwhile (i >= 0 || j >= 0) {\n    i = nextValidIndex(s, i);\n    j = nextValidIndex(t, j);\n\n    if (i >= 0 && j >= 0) {\n        if (s[i] !== t[j]) return false;\n    } else if (i >= 0 || j >= 0) {\n        return false;\n    }\n    i--;\n    j--;\n}\nreturn true;",
+            leetcode: "https://leetcode.com/problems/backspace-string-compare/",
+            gfg: "https://www.geeksforgeeks.org/?s=backspace+string+compare",
+          },
+          {
+            name: "Remove Duplicates from Sorted Array II",
+            difficulty: "Medium",
+            approach: "samedir",
+            priority: "🟡",
+            lpa: "<6 LPA",
+            description:
+              "Given a sorted array, remove duplicates in place so each unique element appears at most twice, and return the new length.",
+            companies: ["Flipkart", "Myntra"],
+            scenario:
+              "An inventory sync job de-duplicates a sorted SKU scan log but wants to keep at most two scans per SKU as a sanity-check margin, in place.",
+            clues: [
+              "Extension of the basic dedup pattern",
+              "Each value is allowed up to two occurrences",
+              "Array is sorted, so all duplicates are adjacent",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "The basic dedup pattern allows one copy of each value — how would you extend the comparison to allow two?",
+              },
+              {
+                label: "Direction",
+                text: "What position should nums[fast] be compared against to decide whether it would become a third duplicate?",
+              },
+              {
+                label: "Strong",
+                text: "Compare nums[fast] to nums[slow - 2]; if they differ, it's safe to keep nums[fast] — copy it to nums[slow] and advance slow.",
+              },
+            ],
+            mistakes: [
+              "Reusing the single-copy comparison rule from the basic version",
+              "Comparing to nums[slow - 1] instead of nums[slow - 2]",
+              "Not initializing slow correctly when the array has fewer than 2 elements",
+              "Forgetting the array is sorted, which is what makes the slow-2 comparison valid",
+            ],
+            approachText:
+              "If the array has 2 or fewer elements, return its length. Otherwise, start slow at 2. For each fast index from 2 onward, if nums[fast] differs from nums[slow - 2], copy it to nums[slow] and advance slow.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "if (nums.length <= 2) return nums.length;\n\nlet slow = 2;\n\nfor (let fast = 2; fast < nums.length; fast++) {\n    if (nums[fast] !== nums[slow - 2]) {\n        nums[slow] = nums[fast];\n        slow++;\n    }\n}\nreturn slow;",
+            leetcode:
+              "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/",
+            gfg: "https://www.geeksforgeeks.org/?s=remove+duplicates+allow+twice+sorted+array",
+          },
+          {
+            name: "4Sum",
+            difficulty: "Medium",
+            approach: "opposite",
+            priority: "🟠",
+            lpa: "<15 LPA",
+            description:
+              "Given an array of integers and a target, return all unique quadruplets that sum to the target.",
+            companies: ["Amazon", "Adobe"],
+            scenario:
+              "Extend the zero-sum trio search to a quartet of price adjustments in a ledger — still no duplicate quadruplets allowed in the output.",
+            clues: [
+              "Four elements instead of two or three",
+              "Direct extension of the 3Sum structure",
+              "Duplicate skipping needed at more positions",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "3Sum fixes one number and two-pointers the rest — what happens if you fix two numbers instead of one?",
+              },
+              {
+                label: "Direction",
+                text: "With four different index positions now involved, how do you avoid producing duplicate quadruplets?",
+              },
+              {
+                label: "Strong",
+                text: "Sort the array, fix i and j with nested loops (skipping duplicates at each), then run the standard two-pointer search on the remaining range, skipping duplicates at left and right too.",
+              },
+            ],
+            mistakes: [
+              "Not skipping duplicates at all four positions (i, j, left, right)",
+              "Overflow-prone summation when values are large, in languages without arbitrary precision",
+              "Missing early-exit bounds checks, causing unnecessary work on large inputs",
+              "Incorrect nested loop bounds that miss valid combinations or produce duplicates",
+            ],
+            approachText:
+              "Sort the array. Use two nested loops to fix i and j (each skipping duplicate values), then apply the opposite-ends two-pointer search on the remaining subarray for the target minus nums[i] minus nums[j].",
+            complexity: { time: "O(n³)", space: "O(1) extra" },
+            solution:
+              "nums.sort((a, b) => a - b);\nconst result = [];\nconst n = nums.length;\n\nfor (let i = 0; i < n - 3; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue;\n\n    for (let j = i + 1; j < n - 2; j++) {\n        if (j > i + 1 && nums[j] === nums[j - 1]) continue;\n\n        let left = j + 1;\n        let right = n - 1;\n\n        while (left < right) {\n            const sum = nums[i] + nums[j] + nums[left] + nums[right];\n            if (sum === target) {\n                result.push([nums[i], nums[j], nums[left], nums[right]]);\n                while (left < right && nums[left] === nums[left + 1]) left++;\n                while (left < right && nums[right] === nums[right - 1]) right--;\n                left++;\n                right--;\n            } else if (sum < target) {\n                left++;\n            } else {\n                right--;\n            }\n        }\n    }\n}\nreturn result;",
+            leetcode: "https://leetcode.com/problems/4sum/",
+            gfg: "https://www.geeksforgeeks.org/?s=find+four+elements+with+given+sum",
+          },
+          {
+            name: "Trapping Rain Water",
+            difficulty: "Hard",
+            approach: "opposite",
+            priority: "🔴",
+            lpa: "<15 LPA",
+            description:
+              "Given an array representing elevation heights, compute how much water can be trapped after raining.",
+            companies: ["Google", "Amazon", "Meta", "Bloomberg"],
+            scenario:
+              "Given a skyline of building heights, compute how much rainwater pools between them after a storm — one of the most repeated hard-tier two-pointer questions across MAANG loops.",
+            clues: [
+              "Water trapped at a position depends on both a left and a right boundary",
+              "The relevant boundary is the smaller of the two running maximums",
+              "A naive solution requires two full passes; two pointers reduce it to one",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Water trapped at any bar depends on the shorter of its left-max and right-max boundary — do you need both boundaries fully known before you can start?",
+              },
+              {
+                label: "Direction",
+                text: "If leftMax is smaller than rightMax, which side's trapped water are you already certain about, regardless of what's further along the other side?",
+              },
+              {
+                label: "Strong",
+                text: "Move the pointer on the side with the smaller running max; that side's trapped water at the current position is fully determined by its own max, no matter what lies beyond the other pointer.",
+              },
+            ],
+            mistakes: [
+              "Confusing the current bar's height with the maximum boundary height seen so far",
+              "Moving the wrong pointer — the one with the larger max instead of the smaller",
+              "Updating leftMax or rightMax before computing trapped water for the current bar, in the wrong order",
+              "Forgetting that trapped water depends on the smaller of the two boundaries, not the larger",
+              "Mishandling edge positions — the first and last bars can never trap water",
+            ],
+            approachText:
+              "Two pointers start at the ends, each tracking a running max height seen from its side. Move the pointer with the smaller running max inward; its trapped water is leftMax (or rightMax) minus its own height.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let left = 0;\nlet right = height.length - 1;\nlet leftMax = 0;\nlet rightMax = 0;\nlet water = 0;\n\nwhile (left < right) {\n    if (height[left] < height[right]) {\n        leftMax = Math.max(leftMax, height[left]);\n        water += leftMax - height[left];\n        left++;\n    } else {\n        rightMax = Math.max(rightMax, height[right]);\n        water += rightMax - height[right];\n        right--;\n    }\n}\nreturn water;",
+            leetcode: "https://leetcode.com/problems/trapping-rain-water/",
+            gfg: "https://www.geeksforgeeks.org/?s=trapping+rain+water",
+          },
+          {
+            name: "Linked List Cycle",
+            difficulty: "Linked List",
+            approach: "fastslow",
+            priority: "🔴",
+            lpa: "<6 LPA",
+            description:
+              "Given the head of a linked list, determine whether the list contains a cycle.",
+            companies: ["Microsoft", "Amazon"],
+            scenario:
+              "A workflow engine represents job dependencies as a linked chain. Ops needs to detect whether a bad config created an infinite dependency loop — and must do it in O(1) memory since the chain can be huge.",
+            clues: [
+              "No indices or sorted order — pure traversal",
+              "O(1) space is the expected constraint",
+              "Classic Floyd's cycle detection setup",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "How could two pointers moving at different speeds ever land on the same node again without a cycle?",
+              },
+              {
+                label: "Direction",
+                text: "If a cycle exists, will a pointer moving twice as fast eventually catch up to a slower one?",
+              },
+              {
+                label: "Strong",
+                text: "Move slow by one node and fast by two nodes each step; if they ever meet, a cycle exists, and if fast reaches null, it doesn't.",
+              },
+            ],
+            mistakes: [
+              "Using a hash set of visited nodes, which works but skips the O(1)-space technique being tested",
+              "Not checking both fast and fast.next for null before advancing fast",
+              "Comparing node values instead of node references (values can repeat without a cycle)",
+              "Assuming any unexpected traversal issue implies a cycle",
+            ],
+            approachText:
+              "Floyd's Tortoise and Hare: slow moves one step, fast moves two steps per iteration. If fast reaches null, there's no cycle. If slow and fast ever reference the same node, a cycle exists.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let slow = head;\nlet fast = head;\n\nwhile (fast !== null && fast.next !== null) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) {\n        return true;\n    }\n}\nreturn false;",
+            leetcode: "https://leetcode.com/problems/linked-list-cycle/",
+            gfg: "https://www.geeksforgeeks.org/?s=detect+loop+in+linked+list",
+          },
+          {
+            name: "Middle of the Linked List",
+            difficulty: "Linked List",
+            approach: "fastslow",
+            priority: "🟠",
+            lpa: "<6 LPA",
+            description:
+              "Given the head of a singly linked list, return the middle node. If there are two middle nodes, return the second.",
+            companies: ["Samsung", "spotify-style streaming startups"],
+            scenario:
+              "A music player's play queue is a linked list. The shuffle feature needs the middle track without counting the whole queue twice.",
+            clues: [
+              "Single pass expected, without precomputing length",
+              "No sorted order involved",
+              "Two pointers moving at different speeds",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "What if one pointer moved through the list twice as fast as the other?",
+              },
+              {
+                label: "Direction",
+                text: "When the fast pointer reaches the end of the list, where does that leave the slow pointer?",
+              },
+              {
+                label: "Strong",
+                text: "Move slow by one node and fast by two; when fast is null or fast.next is null, slow is sitting at the middle.",
+              },
+            ],
+            mistakes: [
+              "Counting the list's length first and traversing again — works, but skips the intended single-pass technique",
+              "Off-by-one on which node counts as the 'middle' for even-length lists",
+              "Not handling a null head or a single-node list",
+              "Incorrect loop condition that causes an out-of-bounds access on fast.next.next",
+            ],
+            approachText:
+              "slow and fast both start at head. Each iteration, slow advances one node and fast advances two. When fast reaches the end, slow is at the middle.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let slow = head;\nlet fast = head;\n\nwhile (fast !== null && fast.next !== null) {\n    slow = slow.next;\n    fast = fast.next.next;\n}\nreturn slow;",
+            leetcode:
+              "https://leetcode.com/problems/middle-of-the-linked-list/",
+            gfg: "https://www.geeksforgeeks.org/?s=find+middle+of+linked+list",
+          },
+          {
+            name: "Intersection of Two Linked Lists",
+            difficulty: "Linked List",
+            approach: "samedir",
+            priority: "🟠",
+            lpa: "<12 LPA",
+            description:
+              "Given the heads of two singly linked lists, return the node at which they intersect, or null if they don't intersect.",
+            companies: ["Google", "Adobe"],
+            scenario:
+              "Two microservices each maintain a linked audit trail that shares a common tail after a merge event. Find where the histories converge without extra memory or precomputed lengths.",
+            clues: [
+              "Two separate lists of potentially different lengths",
+              "No length precomputation intended",
+              "Pointers need to align without knowing the length difference ahead of time",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "If both lists were exactly the same length, could you just walk them together and compare nodes?",
+              },
+              {
+                label: "Direction",
+                text: "What if, after a pointer reaches the end of one list, it continued onto the head of the other list?",
+              },
+              {
+                label: "Strong",
+                text: "Walk pointer A through listA then listB, and pointer B through listB then listA; the extra distance evens out and they meet at the intersection, or both reach null together.",
+              },
+            ],
+            mistakes: [
+              "Comparing node values instead of node references, which can produce false positives",
+              "Forgetting to switch a pointer over to the other list's head once it reaches null",
+              "Assuming the two lists are the same length and skipping the switching logic entirely",
+              "Ending up in an infinite loop instead of terminating when both pointers reach null with no intersection",
+            ],
+            approachText:
+              "Two pointers, one starting at each list's head. Each pointer traverses its own list, then continues onto the other list once it reaches the end. Because both pointers travel the same total distance, they meet at the intersection or reach null together.",
+            complexity: { time: "O(n + m)", space: "O(1)" },
+            solution:
+              "let a = headA;\nlet b = headB;\n\nwhile (a !== b) {\n    a = a === null ? headB : a.next;\n    b = b === null ? headA : b.next;\n}\nreturn a;",
+            leetcode:
+              "https://leetcode.com/problems/intersection-of-two-linked-lists/",
+            gfg: "https://www.geeksforgeeks.org/?s=intersection+point+of+two+linked+lists",
+          },
+          {
+            name: "Max Consecutive Ones",
+            difficulty: "Easy",
+            approach: "samedir",
+            priority: "🟡",
+            lpa: "<6 LPA",
+            description:
+              "Given a binary array, find the maximum number of consecutive 1s in the array.",
+            companies: ["Cisco", "Zoho"],
+            scenario:
+              "Given an uptime log of 1s and 0s, find the longest unbroken stretch the service stayed up. It's the bridge problem — solvable with a plain same-direction scan, but it's really the first Sliding Window question in disguise.",
+            clues: [
+              "A running streak that resets on a specific value",
+              "No sorted-order requirement",
+              "The 'moving pointer' here is really a window edge, not a search pointer",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "You need the longest run of a repeated condition — what's the simplest way to track a 'streak' with one pass?",
+              },
+              {
+                label: "Direction",
+                text: "What should happen to your running counter the moment you hit a 0?",
+              },
+              {
+                label: "Strong",
+                text: "Keep a running counter that increments on 1 and resets to 0 on 0, updating a running maximum at every step.",
+              },
+            ],
+            mistakes: [
+              "Resetting the max instead of just the running counter on a 0",
+              "Forgetting to update the max on the very last element if the array ends on a streak",
+              "Overcomplicating this into a full sliding-window template when a simple counter suffices",
+              "Not handling an all-zero or empty array",
+            ],
+            approachText:
+              "A single left-to-right scan with one counter: increment on 1, reset to 0 on 0, and track the maximum counter value seen. No explicit second pointer is required, which is exactly why this problem is the natural bridge into Sliding Window.",
+            complexity: { time: "O(n)", space: "O(1)" },
+            solution:
+              "let count = 0;\nlet maxCount = 0;\n\nfor (const num of nums) {\n    if (num === 1) {\n        count++;\n        maxCount = Math.max(maxCount, count);\n    } else {\n        count = 0;\n    }\n}\nreturn maxCount;",
+            leetcode: "https://leetcode.com/problems/max-consecutive-ones/",
+            gfg: "https://www.geeksforgeeks.org/?s=maximum+consecutive+ones",
+          },
+          {
+            name: "Reverse Pairs",
+            difficulty: "Hard",
+            approach: null,
+            priority: "🟡",
+            lpa: "<20 LPA+",
+            description:
+              "Given an array, count the number of important reverse pairs — pairs (i, j) with i < j and nums[i] > 2 * nums[j].",
+            companies: ["Google", "quant / HFT firms"],
+            scenario:
+              "Count how many earlier sensor readings are more than double a later reading — a merge-sort/two-pointer hybrid, not a plain opposite-ends scan, so it tends to separate strong candidates in high-comp quant and systems interviews.",
+            clues: [
+              "Counting cross pairs under an inequality, not finding one pair",
+              "Brute force is O(n²); a divide-and-conquer merge step gets it to O(n log n)",
+              "Two pointers appear inside the merge step, scanning two already-sorted halves",
+            ],
+            hints: [
+              {
+                label: "Recognition",
+                text: "Counting condition-satisfying pairs across the whole array, at O(n²) brute force, with sortable data — what classic sort has a merge step you could repurpose?",
+              },
+              {
+                label: "Direction",
+                text: "If the left half and right half of a merge-sort split are already sorted, can you count valid (i, j) pairs across them without comparing every pair individually?",
+              },
+              {
+                label: "Strong",
+                text: "During each merge step, run a two-pointer scan across the two sorted halves to count valid pairs before doing the normal merge — this reuses the same 'ordering eliminates candidates' idea as the four approaches above, just nested inside merge sort.",
+              },
+            ],
+            mistakes: [
+              "Attempting a plain opposite-ends scan on the whole unsorted array, which doesn't work here",
+              "Comparing nums[i] > 2 * nums[j] using integer overflow-prone types in languages without arbitrary precision",
+              "Counting pairs during the merge step incorrectly, e.g. resetting the counting pointer at the wrong point",
+              "Forgetting this needs the divide-and-conquer structure of merge sort, not just a single two-pointer pass",
+            ],
+            approachText:
+              "Extend merge sort: for each merge step on two sorted halves, first run a two-pointer scan to count how many (i, j) pairs satisfy nums[i] > 2 * nums[j], then perform the standard merge. This is a hybrid technique — worth knowing exists, but distinct from the four core approaches shown in the Visual Approaches tab above.",
+            complexity: { time: "O(n log n)", space: "O(n)" },
+            solution:
+              "function reversePairs(nums) {\n    function mergeCount(arr, left, right) {\n        if (left >= right) return 0;\n        const mid = Math.floor((left + right) / 2);\n        let count = mergeCount(arr, left, mid) + mergeCount(arr, mid + 1, right);\n\n        let j = mid + 1;\n        for (let i = left; i <= mid; i++) {\n            while (j <= right && arr[i] > 2 * arr[j]) j++;\n            count += j - (mid + 1);\n        }\n\n        const merged = [];\n        let p = left, q = mid + 1;\n        while (p <= mid && q <= right) {\n            merged.push(arr[p] <= arr[q] ? arr[p++] : arr[q++]);\n        }\n        while (p <= mid) merged.push(arr[p++]);\n        while (q <= right) merged.push(arr[q++]);\n        for (let k = 0; k < merged.length; k++) arr[left + k] = merged[k];\n\n        return count;\n    }\n    return mergeCount(nums.slice(), 0, nums.length - 1);\n}",
+            leetcode: "https://leetcode.com/problems/reverse-pairs/",
+            gfg: "https://www.geeksforgeeks.org/?s=count+reverse+pairs",
+          },
+        ];
+
+        /* ================= Render problem library (merged accordion) ================= */
+        const problemList = document.getElementById("problemList");
+        const BADGE_BASE =
+          "text-[11px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap border";
+        const BADGE_CLASS = {
+          Easy: "bg-ok-soft text-ok border-ok-border",
+          Medium: "bg-warn-soft text-warn border-warn-border",
+          Hard: "bg-err-soft text-err border-err-border",
+          "Linked List": "bg-accent-soft text-accent border-accent-border",
+        };
+        function badgeClasses(diff) {
+          return (
+            BADGE_BASE + " " + (BADGE_CLASS[diff] || BADGE_CLASS["Linked List"])
+          );
+        }
+
+        const APPROACH_LABEL = {
+          opposite: "① Opposite Ends",
+          samedir: "② Same Direction",
+          fastslow: "③ Fast & Slow",
+          partition: "④ Partitioning",
+        };
+
+        PROBLEMS.forEach(function (p, idx) {
+          const item = document.createElement("div");
+          item.className = "problem-item border-b border-line last:border-0";
+          item.dataset.difficulty = p.difficulty;
+
+          const cluesHtml = p.clues
+            .map(function (c) {
+              return "<li>" + escapeHtml(c) + "</li>";
+            })
+            .join("");
+          const mistakesHtml = p.mistakes
+            .map(function (m) {
+              return "<li>" + escapeHtml(m) + "</li>";
+            })
+            .join("");
+          const hintsHtml = p.hints
+            .map(function (h, i) {
+              return (
+                '<details class="hint border border-warn-border bg-warn-soft rounded-sm mb-2 group">' +
+                "<summary class=\"p-[9px_12px] cursor-pointer text-[13.3px] font-bold text-warn list-none flex items-center gap-2 before:content-['+'] before:text-sm before:w-3.5 group-open:before:content-['\u2212']\">Hint " +
+                (i + 1) +
+                " — " +
+                escapeHtml(h.label) +
+                "</summary>" +
+                '<div class="pl-[34px] pr-3.5 pb-3 text-[13.6px] text-ink">' +
+                escapeHtml(h.text) +
+                "</div></details>"
+              );
+            })
+            .join("");
+          const companiesHtml = p.companies
+            .map(function (c) {
+              return (
+                '<span class="text-[11.5px] font-semibold text-accent bg-surface border border-accent-border rounded-full px-2 py-0.5">' +
+                escapeHtml(c) +
+                "</span>"
+              );
+            })
+            .join("");
+
+          const approachBadge = p.approach
+            ? '<button type="button" class="approach-jump text-[11px] font-bold uppercase tracking-wide text-accent bg-accent-soft border border-accent-border rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap cursor-pointer hover:bg-accent hover:text-white" data-approach="' +
+              p.approach +
+              '">' +
+              escapeHtml(APPROACH_LABEL[p.approach]) +
+              " ↗</button>"
+            : '<span class="text-[11px] font-bold uppercase tracking-wide text-ink-faint bg-surface-inset border border-line rounded-full px-2 py-0.5 shrink-0 whitespace-nowrap">Hybrid technique</span>';
+
+          const codeId = "code-problem-" + idx;
+
+          item.innerHTML =
+            '<details class="group/item">' +
+            '<summary class="problem-row flex items-start md:items-center gap-2.5 w-full p-[13px_16px] bg-surface border-none cursor-pointer text-left font-sans list-none hover:bg-surface-subtle flex-wrap">' +
+            '<span class="font-mono text-xs text-ink-faint w-[22px] shrink-0 pt-0.5">' +
+            String(idx + 1).padStart(2, "0") +
+            "</span>" +
+            '<span class="font-bold text-[14.5px] flex-1 min-w-[180px] pt-0.5">' +
+            escapeHtml(p.name) +
+            "</span>" +
+            '<span class="text-[13px] shrink-0">' +
+            p.priority +
+            "</span>" +
+            approachBadge +
+            '<span class="' +
+            badgeClasses(p.difficulty) +
+            '">' +
+            escapeHtml(p.difficulty) +
+            "</span>" +
+            '<span class="text-[11px] font-bold text-ink-muted bg-surface-inset border border-line rounded-full px-2 py-0.5 whitespace-nowrap shrink-0">' +
+            escapeHtml(p.lpa) +
+            "</span>" +
+            '<span class="text-lg text-ink-faint font-normal shrink-0 w-[18px] text-center transition-transform duration-150 group-open/item:rotate-45">+</span>' +
+            "</summary>" +
+            '<div class="pl-5 md:pl-[52px] pr-5 pb-[22px] pt-1 text-sm">' +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-0 mb-2">Problem</h5>' +
+            '<p class="text-sm mb-3">' +
+            escapeHtml(p.description) +
+            "</p>" +
+            '<div class="border-l-[3px] border-accent bg-accent-soft rounded-r-md p-3 px-4 mb-3.5 text-[14px]">' +
+            '<div class="font-bold text-accent text-[11px] uppercase tracking-wide mb-1">Asked as (real framing)</div>' +
+            '<p class="m-0">' +
+            escapeHtml(p.scenario) +
+            "</p>" +
+            '<div class="flex gap-1.5 flex-wrap mt-2.5">' +
+            companiesHtml +
+            "</div>" +
+            "</div>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Recognition Clues</h5>' +
+            '<ul class="text-[13.8px] pl-4.5">' +
+            cluesHtml +
+            "</ul>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Hints</h5>' +
+            hintsHtml +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Common Mistakes</h5>' +
+            '<div class="border border-err-border bg-err-soft rounded-sm p-3 px-4"><ul class="text-[13.6px] pl-4.5 m-0">' +
+            mistakesHtml +
+            "</ul></div>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Approach</h5>' +
+            '<p class="text-sm mb-2.5">' +
+            escapeHtml(p.approachText) +
+            "</p>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Complexity</h5>' +
+            '<div class="flex gap-2.5">' +
+            '<div class="border border-line rounded-sm p-2 px-3 text-[13px] flex-1"><span class="text-ink-faint font-bold uppercase text-[10.5px] tracking-wide block mb-0.5">Time</span><span class="font-mono font-bold">' +
+            escapeHtml(p.complexity.time) +
+            "</span></div>" +
+            '<div class="border border-line rounded-sm p-2 px-3 text-[13px] flex-1"><span class="text-ink-faint font-bold uppercase text-[10.5px] tracking-wide block mb-0.5">Space</span><span class="font-mono font-bold">' +
+            escapeHtml(p.complexity.space) +
+            "</span></div>" +
+            "</div>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Solution</h5>' +
+            "<div>" +
+            '<div class="flex items-center justify-between bg-[#1c1e26] border border-[#1c1e26] border-b-0 rounded-t-md px-3 py-1.5"><span class="text-[11px] font-bold uppercase tracking-wide text-[#9aa0ac]">JavaScript</span><button class="copy-btn font-sans text-[11.5px] font-bold text-[#c7cbd3] bg-transparent border border-[#3a3d47] rounded-sm px-2.5 py-0.5 cursor-pointer hover:bg-[#2a2d38] hover:text-white" type="button">Copy</button></div>' +
+            '<pre class="code m-0 bg-[#1c1e26] text-[#e3e5ea] p-4 rounded-b-md overflow-x-auto text-[13.3px] leading-[1.65]" id="' +
+            codeId +
+            '">' +
+            escapeHtml(p.solution) +
+            "</pre>" +
+            "</div>" +
+            '<h5 class="text-[11.5px] font-extrabold uppercase tracking-wide text-ink-faint mt-5 mb-2">Practice (free)</h5>' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+            '<a href="' +
+            p.leetcode +
+            '" target="_blank" rel="noopener" class="text-[12.5px] font-bold text-white bg-[#1c1e26] rounded-sm px-3 py-1.5 no-underline hover:bg-black">LeetCode ↗</a>' +
+            '<a href="' +
+            p.gfg +
+            '" target="_blank" rel="noopener" class="text-[12.5px] font-bold text-ok bg-ok-soft border border-ok-border rounded-sm px-3 py-1.5 no-underline hover:bg-ok hover:text-white">GeeksforGeeks ↗</a>' +
+            "</div>" +
+            "</div></details>";
+
+          problemList.appendChild(item);
+        });
+
+        /* ================= Filter chips ================= */
+        const filterBar = document.getElementById("filterBar");
+        filterBar.addEventListener("click", function (e) {
+          const btn = e.target.closest(".filter-chip");
+          if (!btn) return;
+          filterBar.querySelectorAll(".filter-chip").forEach(function (c) {
+            c.classList.remove("active", "bg-ink", "border-ink", "text-white");
+            c.classList.add(
+              "bg-surface",
+              "border-line-strong",
+              "text-ink-muted",
+            );
+          });
+          btn.classList.add("active", "bg-ink", "border-ink", "text-white");
+          btn.classList.remove(
+            "bg-surface",
+            "border-line-strong",
+            "text-ink-muted",
+          );
+          const filter = btn.dataset.filter;
+          document.querySelectorAll(".problem-item").forEach(function (item) {
+            item.classList.toggle(
+              "hidden",
+              !(filter === "all" || item.dataset.difficulty === filter),
+            );
+          });
+        });
+
+        /* ================= Copy buttons (delegated) ================= */
+        document.addEventListener("click", function (e) {
+          const btn = e.target.closest(".copy-btn");
+          if (!btn) return;
+          const header = btn.closest("div");
+          const codeContainer = header.nextElementSibling;
+          const text =
+            codeContainer &&
+            codeContainer.dataset &&
+            codeContainer.dataset.raw !== undefined
+              ? codeContainer.dataset.raw
+              : codeContainer.textContent;
+          navigator.clipboard
+            .writeText(text)
+            .then(function () {
+              const original = btn.textContent;
+              btn.textContent = "Copied";
+              btn.classList.add("text-ok", "border-ok");
+              setTimeout(function () {
+                btn.textContent = original;
+                btn.classList.remove("text-ok", "border-ok");
+              }, 1600);
+            })
+            .catch(function () {
+              btn.textContent = "Failed";
+              setTimeout(function () {
+                btn.textContent = "Copy";
+              }, 1600);
+            });
+        });
+      })();
+    </script>
+  </body>
+</html>
